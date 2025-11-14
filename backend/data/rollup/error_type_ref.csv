@@ -1,0 +1,6 @@
+error_type_id,error_type_name,description,example_word_pair,position
+E001,Short Vowel Substitution,Student substitutes one short vowel sound for another,mat → mot,medial
+E002,Consonant Substitution,One consonant is replaced with another consonant sound,tap → dap,initial or final
+E003,Final Deletion,Final consonant is omitted or dropped during pronunciation,cat → ca,final
+E005,Initial Deletion,Initial consonant is omitted or dropped,bat → at,initial
+E006,Insertion,An extra phoneme is added that does not belong in the target word,cat → scat,variable

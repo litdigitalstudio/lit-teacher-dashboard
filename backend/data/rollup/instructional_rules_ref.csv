@@ -1,0 +1,10 @@
+cause_id,instructional_rule_id,primary_ufli_routine,instructional_action_input,observable_action_step,impact,action_reference,bloom_link,phoneme_source
+1,1,4: Blending Drill,Prompt to Flex,"1. Step 1, 2. Step 2",build problem solving for decoding new words,,,top1_phoneme
+2,2,2: Visual Drill + 3: Auditory Drill,Contrast confusables,"1. Step 1, 2. Step 2",accurate letter recognition → faster decoding → greater fluency and comprehension; recognition and production practice = better mental representation,,,top1_phoneme
+3,3,1: Phonemic Awareness,Sound Wall,"1. Step 1, 2. Step 2",physical awareness → stronger mental representations → easier to remember and retrieve letter-sound relationships,,,top1_phoneme
+4,4,4: Blending Drill,Emphasize the transition,"1. Step 1, 2. Step 2",smoother blending → more fluent decoding and automatic word recognition,,,"top_vowel, second_vowel (from /a e i o u/ error %)"
+5,5,1: Phonemic Awareness,Sound by Sound blending,"1. Step 1, 2. Step 2",oral blending/segmenting skills → ability to apply same skills in print,,,"top_vowel, second_vowel (from /a e i o u/ error %)"
+6,6,4: Blending Drill,Contrastive analysis,"1. Step 1, 2. Step 2",honors bilingualism while building accurate English phonics,,,"top1_phoneme, nearest_contrast (from phoneme_features)"
+7,7,5: Word Work,Cross-check with meaning,"1. Step 1, 2. Step 2",honors home language while ensuring access to standard code and what's important - making meaning,,,top1_phoneme (from rollup)
+8,8,4: Blending Drill,Slow down reading speed,"1. Step 1, 2. Step 2",careful attention to print → accurate decoding habits → confidence in word-solving skills,,,top1_phoneme (from rollup)
+9,9,2: Visual Drill + 3: Auditory Drill,Spaced repetition,"1. Step 1, 2. Step 2",automatic recognition → increased fluency → freed attention for comprehension,,,

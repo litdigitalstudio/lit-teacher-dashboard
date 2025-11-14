@@ -1,0 +1,21 @@
+target_vowel,error_vowel,top_vowel_confusion,example_min_pair,top1_cause_id,top2_cause_id,top3_cause_id
+a,e,/a/ → /e/,bat–bet,3,6,
+a,i,/a/ → /i/,mat–mit,3,6,
+a,o,/a/ → /o/,mat–mot,2,3,6
+a,u,/a/ → /u/,bat-but,3,6,
+e,a,/e/ → /a/,pen–pan,3,2,6
+e,i,/e/ → /i/,pen–pin,7,3,6
+e,o,/e/ → /o/,pet–pot,2,3,6
+e,u,/e/ → /u/,bet–but,3,6,
+i,a,/i/ → /a/,pit–pat,3,6,
+i,e,/i/ → /e/,pin–pen,3,6,
+i,o,/i/ → /o/,sip–sop,3,6,
+i,u,/i/ → /u/,bit–but,3,6,
+o,a,/o/ → /a/,cot–cat,2,3,6
+o,e,/o/ → /e/,pot–pet,2,3,6
+o,i,/o/ → /i/,hop–hip,3,6,
+o,u,/o/ → /u/,cop–cup,3,2,6
+u,a,/u/ → /a/,cup–cap,3,6,
+u,e,/u/ → /e/,nut–net,3,6,
+u,i,/u/ → /i/,but–bit,3,6,
+u,o,/u/ → /o/,cup–cop,3,2,6
