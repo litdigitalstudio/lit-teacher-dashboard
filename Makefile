@@ -179,25 +179,37 @@ build-push-frontend: install-frontend
 		-f Dockerfile .
 	@$(CONTAINER_CLI) push $(ECR_REGISTRY)/$(FRONTEND_IMAGE_NAME):$(IMAGE_TAG)
 
-create-aws-backend:
+render-apprunner-backend:
+	@echo ">>> Rendering backend App Runner config (apprunner-backend.tmpl.json -> apprunner-backend.json)"
+	@envsubst < apprunner-backend.tmpl.json > apprunner-backend.json
+	@echo ">>> Render complete. Preview of key variables:"
+	@grep -E 'ImageIdentifier|AccessRoleArn|InstanceRoleArn|MODEL_ID|POSTGRES_DB|USE_PARALLEL_LLM' apprunner-backend.json || true
+
+render-apprunner-frontend:
+	@echo ">>> Rendering frontend App Runner config (apprunner-frontend.tmpl.json -> apprunner-frontend.json)"
+	@envsubst < apprunner-frontend.tmpl.json > apprunner-frontend.json
+	@echo ">>> Render complete. Preview of key variables:"
+	@grep -E 'ImageIdentifier|AccessRoleArn' apprunner-frontend.json || true
+
+create-aws-backend: render-apprunner-backend
 	@echo ">>> Creating backend App Runner service..."
 	@aws apprunner create-service \
 		--service-name $(BACKEND_SERVICE_NAME) \
 		--cli-input-json file://apprunner-backend.json
 
-update-aws-backend:
+update-aws-backend: render-apprunner-backend
 	@echo ">>> Updating backend App Runner service..."
 	@aws apprunner update-service \
 		--service-arn $(BACKEND_SERVICE_ARN) \
 		--cli-input-json file://apprunner-backend.json
 
-create-aws-frontend:
+create-aws-frontend: render-apprunner-frontend
 	@echo ">>> Creating frontend App Runner service..."
 	@aws apprunner create-service \
 		--service-name $(FRONTEND_SERVICE_NAME) \
 		--cli-input-json file://apprunner-frontend.json
 
-update-aws-frontend:
+update-aws-frontend: render-apprunner-frontend
 	@echo ">>> Updating frontend App Runner service..."
 	@aws apprunner update-service \
 		--service-arn $(FRONTEND_SERVICE_ARN) \

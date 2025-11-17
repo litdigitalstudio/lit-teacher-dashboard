@@ -1,0 +1,23 @@
+{
+  "SourceConfiguration": {
+    "ImageRepository": {
+  "ImageIdentifier": "${ECR_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}",
+      "ImageRepositoryType": "ECR",
+      "ImageConfiguration": {
+        "Port": "80"
+      }
+    },
+    "AuthenticationConfiguration": {
+  "AccessRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/${APP_RUNNER_ROLE_NAME}"
+    },
+    "AutoDeploymentsEnabled": true
+  },
+  "InstanceConfiguration": {
+    "Cpu": "1024",
+    "Memory": "2048"
+  },
+  "HealthCheckConfiguration": {
+    "Protocol": "HTTP",
+    "Path": "/"
+  }
+}

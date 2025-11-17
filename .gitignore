@@ -40,3 +40,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# AWS AppRunner generated files
+apprunner-backend.json
+apprunner-frontend.json
