@@ -2,8 +2,38 @@ import ThisWeekTrendingErr from "../components/ThisWeekTrendingErr";
 import LastWeekTrendingError from "../components/LastWeekTrendingError";
 import MetricsThatMatter from "../components/MetricsThatMatter";
 import ShoutOuts from "../components/ShoutOuts";
+import { useEffect, useState } from "react";
+import { getExplain, type ExplainResponse } from "../client";
+import { renderHeadingWithEmphasis } from "../utils";
 
 export default function Dashboard() {
+  const [results, setResults] = useState<ExplainResponse | null>(null);
+  const [explainLoading, setExplainLoading] = useState(true);
+  const [explainError, setExplainError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Fetch explain data
+    async function fetchExplain() {
+      setExplainLoading(true);
+      setExplainError(null);
+      try {
+        const response = await getExplain({ path: { class_id: "CVC_DEMO_001", error_type_id: "E002" } });
+        if (response && response.data) {
+          setResults(response.data as ExplainResponse);
+        } else {
+          setExplainError("No insights data available.");
+        }
+      } catch (error) {
+        setExplainError(`Failed to fetch insights: ${error instanceof Error ? error.message : "Unknown error"}`);
+      } finally {
+        setExplainLoading(false);
+      }
+    }
+
+    // Fire any calls in parallel
+    fetchExplain();
+  }, []);
+
   return (
     <div className="max-w-7xl mx-auto px-6 py-6 pt-24">
       <div className="mb-16">
@@ -41,7 +71,14 @@ export default function Dashboard() {
           Insights and Action
         </h2>
 
-        <ThisWeekTrendingErr />
+        <ThisWeekTrendingErr
+          explainLoading={explainLoading}
+          explainError={explainError}
+          addressInstructions={renderHeadingWithEmphasis(
+            results?.explanation?.heading?.text || "",
+            results?.explanation?.heading?.emphasis || ""
+          )}
+        />
       </div>
 
       <div className="pb-16">

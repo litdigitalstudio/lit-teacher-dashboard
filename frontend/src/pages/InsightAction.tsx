@@ -7,6 +7,7 @@ import InsightErrHappening from "../components/InsightErrHappening";
 import InsightErrRecommend from "../components/InsightErrRecommend";
 import { getExplain, getRecommend, type ExplainResponse, type RecommendResponse } from "../client";
 import { useEffect, useState } from "react";
+import { renderHeadingWithEmphasis } from "../utils";
 
 export default function InsightAction() {
   const [results, setResults] = useState<ExplainResponse | null>(null);
@@ -15,40 +16,6 @@ export default function InsightAction() {
   const [recommendLoading, setRecommendLoading] = useState(true);
   const [explainError, setExplainError] = useState<string | null>(null);
   const [recommendError, setRecommendError] = useState<string | null>(null);
-
-  // Function to render heading with emphasis
-  const renderHeadingWithEmphasis = (text: string, emphasis: string) => {
-    if (!text || !emphasis) {
-      return text;
-    }
-
-    // Trim the emphasis phrase
-    const emphasisPhrase = emphasis.trim();
-
-    if (emphasisPhrase.length === 0) {
-      return text;
-    }
-
-    // Escape special regex characters in the emphasis phrase
-    const escapedPhrase = emphasisPhrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-    // Create a regex pattern that matches the exact phrase (case insensitive)
-    const pattern = new RegExp(`(${escapedPhrase})`, "gi");
-
-    // Split the text by the pattern while keeping the matched phrase
-    const parts = text.split(pattern);
-
-    return (
-      <>
-        {parts.map((part, index) => {
-          // Check if this part matches the emphasis phrase (case insensitive)
-          const shouldEmphasize = part.toLowerCase() === emphasisPhrase.toLowerCase();
-
-          return shouldEmphasize ? <strong key={index}>{part}</strong> : part;
-        })}
-      </>
-    );
-  };
 
   const navigate = useNavigate();
 
