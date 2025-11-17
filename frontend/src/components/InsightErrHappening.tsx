@@ -63,7 +63,7 @@ export default function InsightErrHappening({ loading, bullets }: Props) {
         >
           {isAccordionOpen && (
             <div className="px-6 pb-4 pt-1">
-              <ul className="list-disc list-outside text-sm leading-relaxed text-black mb-3 space-y-1 ml-6 pl-2">
+              <ul className="list-disc list-outside pl-2 text-sm leading-relaxed text-black mb-3 space-y-1 ml-6">
                 {loading
                   ? // Skeleton loading with 3 default bullets
                     Array.from({ length: 3 }).map((_, index) => (

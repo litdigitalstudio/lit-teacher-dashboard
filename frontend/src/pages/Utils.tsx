@@ -44,7 +44,7 @@ export default function Utils() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto py-6 px-4 md:px-6">
+    <div className="max-w-7xl mx-auto py-6 px-6 pt-24">
       <div className="mb-6">
         <h1 className="text-2xl font-medium line-1.5 mb-1">Internal Utilities</h1>
       </div>

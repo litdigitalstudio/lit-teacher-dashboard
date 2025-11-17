@@ -16,6 +16,40 @@ export default function InsightAction() {
   const [explainError, setExplainError] = useState<string | null>(null);
   const [recommendError, setRecommendError] = useState<string | null>(null);
 
+  // Function to render heading with emphasis
+  const renderHeadingWithEmphasis = (text: string, emphasis: string) => {
+    if (!text || !emphasis) {
+      return text;
+    }
+
+    // Trim the emphasis phrase
+    const emphasisPhrase = emphasis.trim();
+
+    if (emphasisPhrase.length === 0) {
+      return text;
+    }
+
+    // Escape special regex characters in the emphasis phrase
+    const escapedPhrase = emphasisPhrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    // Create a regex pattern that matches the exact phrase (case insensitive)
+    const pattern = new RegExp(`(${escapedPhrase})`, "gi");
+
+    // Split the text by the pattern while keeping the matched phrase
+    const parts = text.split(pattern);
+
+    return (
+      <>
+        {parts.map((part, index) => {
+          // Check if this part matches the emphasis phrase (case insensitive)
+          const shouldEmphasize = part.toLowerCase() === emphasisPhrase.toLowerCase();
+
+          return shouldEmphasize ? <strong key={index}>{part}</strong> : part;
+        })}
+      </>
+    );
+  };
+
   const navigate = useNavigate();
 
   const handleBack = () => {
@@ -65,7 +99,7 @@ export default function InsightAction() {
   }, []);
 
   return (
-    <div className="max-w-4xl mx-auto px-8 py-6">
+    <div className="max-w-4xl mx-auto px-8 py-6 pt-24">
       <button
         onClick={handleBack}
         className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all outline-none hover:bg-gray-200 h-9 px-4 py-2 mb-6 -ml-2"
@@ -98,7 +132,7 @@ export default function InsightAction() {
           </div>
         ) : (
           <h1 className="mb-4 text-black relative" style={{ fontSize: "32px", fontWeight: 500, lineHeight: 1.3 }}>
-            {results?.explanation?.heading?.text || ""}
+            {renderHeadingWithEmphasis(results?.explanation?.heading?.text || "", results?.explanation?.heading?.emphasis || "")}
           </h1>
         )}
 

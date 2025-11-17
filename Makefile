@@ -129,6 +129,11 @@ run-local-migrate:
 	@echo ">>> Running database migrations for local development"
 	@cd $(BACKEND_DIR) && DATABASE_URL=postgres://litdemodbuser:litdemodbpass@localhost:5432/litdemo npm run migrate:up
 
+run-format:
+	@echo ">>> Formatting backend and frontend code with Prettier"
+	npm run test:lint:fix --prefix=$(BACKEND_DIR)
+	npm run prettier --prefix=$(FRONTEND_DIR)
+
 # ==============================================================================
 # UNIT TESTS
 # ==============================================================================

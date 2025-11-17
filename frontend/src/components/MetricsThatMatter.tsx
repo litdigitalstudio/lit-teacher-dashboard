@@ -18,44 +18,44 @@ interface CustomTooltipProps {
 
 // Data for the charts
 const lessonCompletionData = [
-  { name: "completed", value: 70 },
-  { name: "remaining", value: 30 }
+  { name: "completed", value: 38 },
+  { name: "remaining", value: 62 }
 ];
 
 const moduleProgressData = [
   {
     module: "M2",
-    onTrack: 60,
-    atRisk: 26.7,
-    offTrack: 13.3,
+    onTrack: 26,
+    atRisk: 48,
+    offTrack: 26,
     title: "Using Letter Sounds",
     students: {
-      onTrack: 9,
-      atRisk: 4,
-      offTrack: 2
+      onTrack: 4,
+      atRisk: 7,
+      offTrack: 4
     }
   },
   {
     module: "M3",
-    onTrack: 60,
-    atRisk: 30,
-    offTrack: 10,
+    onTrack: 74,
+    atRisk: 13,
+    offTrack: 13,
     title: "Blends and Digraphs",
     students: {
       onTrack: 6,
-      atRisk: 3,
+      atRisk: 1,
       offTrack: 1
     }
   },
   {
     module: "M4",
-    onTrack: 100,
-    atRisk: 0,
+    onTrack: 85,
+    atRisk: 15,
     offTrack: 0,
     title: "Vowel-Consonant-e",
     students: {
-      onTrack: 3,
-      atRisk: 0,
+      onTrack: 6,
+      atRisk: 1,
       offTrack: 0
     }
   }
@@ -64,10 +64,10 @@ const moduleProgressData = [
 const gradeLevelData = [
   {
     name: "On Track",
-    value: 17,
+    value: 16,
     color: "#00B894",
-    totalStudents: 28,
-    percentage: 60.7,
+    totalStudents: 30,
+    percentage: 53.3,
     trend: {
       type: "up" as const,
       value: 1,
@@ -78,8 +78,8 @@ const gradeLevelData = [
     name: "Off Track",
     value: 5,
     color: "#EF5350",
-    totalStudents: 28,
-    percentage: 17.9,
+    totalStudents: 30,
+    percentage: 16.7,
     trend: {
       type: "neutral" as const,
       value: 0,
@@ -88,10 +88,10 @@ const gradeLevelData = [
   },
   {
     name: "At Risk",
-    value: 6,
+    value: 9,
     color: "#FFB74D",
-    totalStudents: 28,
-    percentage: 21.4,
+    totalStudents: 30,
+    percentage: 30,
     trend: {
       type: "down" as const,
       value: 1,
@@ -128,7 +128,7 @@ const LessonCompletionTooltip = ({ active, payload }: CustomTooltipProps) => {
             style={{ color: "rgb(0, 184, 148)", flexShrink: 0 }}
           />
           <p style={{ fontSize: "13px", color: "rgb(255, 255, 255)" }}>
-            <span style={{ fontWeight: 700 }}>{data?.value}%</span> completed - up 10% from last week
+            This is <span style={{ fontWeight: 700 }}>up {data?.value}%</span> from last week
           </p>
         </div>
       );
@@ -421,7 +421,7 @@ export default function MetricsThatMatter() {
         <div className="mb-4 text-center">
           <h3 style={{ fontSize: "18px", fontWeight: 600 }}>Lesson Completion</h3>
           <p className="text-xs" style={{ fontWeight: 400, color: "rgb(107, 114, 128)", marginTop: "2px" }}>
-            10/29-11/4
+            12/4-12/10
           </p>
         </div>
         <div className="flex flex-col items-center" style={{ minHeight: "200px" }}>
@@ -438,15 +438,28 @@ export default function MetricsThatMatter() {
                     dataKey="value"
                     stroke="#fff"
                     strokeWidth={1}
-                    startAngle={198}
+                    startAngle={-48}
                     endAngle={558}
                   >
                     {lessonCompletionData.map((_, index) => (
                       <Cell key={`cell-${index}`} fill={LESSON_COMPLETION_COLORS[index]} />
                     ))}
-                    <Label value="70%" position="center" fill="#1f2937ff" style={{ fontSize: "32px", fontWeight: 700 }} />
+                    <Label
+                      value={`${lessonCompletionData[0].value}%`}
+                      position="center"
+                      fill="#1f2937ff"
+                      style={{ fontSize: "32px", fontWeight: 700 }}
+                    />
                   </Pie>
-                  <Tooltip content={<LessonCompletionTooltip />} />
+                  <Tooltip
+                    content={<LessonCompletionTooltip />}
+                    allowEscapeViewBox={{ x: true, y: true }}
+                    wrapperStyle={{
+                      zIndex: 1000,
+                      pointerEvents: "none"
+                    }}
+                    offset={20}
+                  />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -467,7 +480,7 @@ export default function MetricsThatMatter() {
         </div>
         <button
           data-slot="button"
-          className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive border bg-background text-foreground hover:bg-accent hover:text-accent-foreground    h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5 w-full border-gray-200"
+          className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive border bg-background text-foreground hover:bg-accent hover:text-accent-foreground h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5 w-full border-gray-200"
         >
           See More
         </button>
@@ -497,7 +510,16 @@ export default function MetricsThatMatter() {
                   <Bar dataKey="atRisk" stackId="a" fill="#FFB74D" shape={<RoundedBar />} />
                   <Bar dataKey="offTrack" stackId="a" fill="#EF5350" shape={<RoundedBar />} />
                   {/* Disable default gray cursor block; only show our custom tooltip */}
-                  <Tooltip content={<ModuleProgressTooltip />} cursor={false} />
+                  <Tooltip
+                    content={<ModuleProgressTooltip />}
+                    cursor={false}
+                    allowEscapeViewBox={{ x: true, y: true }}
+                    wrapperStyle={{
+                      zIndex: 1000,
+                      pointerEvents: "none"
+                    }}
+                    offset={20}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -545,16 +567,24 @@ export default function MetricsThatMatter() {
                     dataKey="value"
                     stroke="#fff"
                     strokeWidth={1}
-                    startAngle={232}
+                    startAngle={258}
                     endAngle={632}
                   >
                     {gradeLevelData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
-                    <Label value="17/28" position="center" fill="#1f2937ff" style={{ fontSize: "32px", fontWeight: 700 }} />
+                    <Label value="16/30" position="center" fill="#1f2937ff" style={{ fontSize: "32px", fontWeight: 700 }} />
                   </Pie>
 
-                  <Tooltip content={<GradeLevelTooltip />} />
+                  <Tooltip
+                    content={<GradeLevelTooltip />}
+                    allowEscapeViewBox={{ x: true, y: true }}
+                    wrapperStyle={{
+                      zIndex: 1000,
+                      pointerEvents: "none"
+                    }}
+                    offset={20}
+                  />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -562,14 +592,15 @@ export default function MetricsThatMatter() {
         </div>
         <div className="text-center" style={{ minHeight: "50px" }}>
           <p className="text-sm" style={{ minHeight: "36px", fontWeight: 400 }}>
-            # of students on track to meet or exceed grade level standards
+            % of students on track to complete grade-level standards
           </p>
         </div>
         <div className="border-t border-gray-200 pt-3 flex-1" style={{ marginTop: "12px" }}>
           <div className="flex items-start gap-2 mb-4" style={{ minHeight: "40px" }}>
             <CircleHelp className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
             <p className="text-xs text-gray-600" style={{ fontWeight: 400 }}>
-              On Track students are completing and mastering lessons at a pace that allow them to meet or exceed grade level standards.
+              On Track students are making progress and mastering lessons at the pace they need to meet the end-of-year goal for their
+              grade.
             </p>
           </div>
         </div>

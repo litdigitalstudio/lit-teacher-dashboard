@@ -10,34 +10,34 @@ interface ShoutOutData {
 
 const shoutOutsData: ShoutOutData[] = [
   {
-    student_initials: "ND",
-    student_color: "rgb(255, 107, 107)",
-    student_name: "Nate",
-    shoutout: "Nate met his completion goal for the last 5 days!"
+    student_initials: "MG",
+    student_color: "rgb(231, 76, 60)",
+    student_name: "Mateo",
+    shoutout: "Mateo met his completion goal for the last 5 days!"
   },
   {
-    student_initials: "DD",
-    student_color: "rgb(243, 129, 129)",
-    student_name: "Diego",
-    shoutout: "Diego met his completion goal for the last 5 days!"
+    student_initials: "DT",
+    student_color: "rgb(230, 126, 34)",
+    student_name: "Darius",
+    shoutout: "Darius met his completion goal for the last 5 days!"
   },
   {
-    student_initials: "AM",
-    student_color: "rgb(78, 205, 196)",
-    student_name: "A.T.",
-    shoutout: 'A.T. mastered a new sound/spelling pattern this week: /m/ spelled <span style="font-style: italic">m</span>!'
+    student_initials: "RP",
+    student_color: "rgb(22, 160, 133)",
+    student_name: "Rhea",
+    shoutout: 'Rhea mastered a new sound/spelling pattern this week: /m/ spelled <span style="font-style: italic">m</span>!'
   },
   {
-    student_initials: "TG",
-    student_color: "rgb(170, 150, 218)",
-    student_name: "Tobias",
-    shoutout: "Last week, Tobias scored 65% on average during Daily Challenge. This week, his average is at 95%!"
+    student_initials: "EV",
+    student_color: "rgb(155, 89, 182)",
+    student_name: "Elena",
+    shoutout: "Last week, Elena scored 65% on average during Daily Challenge. This week, her average is at 95%!"
   },
   {
-    student_initials: "AW",
-    student_color: "rgb(252, 186, 211)",
-    student_name: "Aisha",
-    shoutout: "Aisha scored 92% on yesterday's Daily Challenge!"
+    student_initials: "AP",
+    student_color: "rgb(236, 64, 122)",
+    student_name: "Aaliyah",
+    shoutout: "Aaliyah scored 92% on yesterday's Daily Challenge!"
   }
 ];
 
@@ -98,8 +98,8 @@ export default function ShoutOuts() {
       <div className="flex items-start gap-2 mt-6 pt-4 border-t border-gray-200">
         <CircleHelp className="text-gray-400 mt-0.5 flex-shrink-0" size={16} aria-hidden="true" />
         <p className="text-xs text-gray-600" style={{ fontWeight: 400 }}>
-          We rotate your Shout Out recommendations so every kid gets some shine regularly. The students above were recommended for a Shout
-          Out over 10 days ago.
+          We rotate your Shout Out recommendations so every student gets some shine regularly. The students above were recommended for a
+          Shout Out over 10 days ago.
         </p>
       </div>
     </div>

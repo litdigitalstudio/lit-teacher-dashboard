@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ThumbsUp, ThumbsDown } from "lucide-react";
 import { useState } from "react";
 
 interface Props {
@@ -40,7 +40,7 @@ export default function InsightErrAddress({ loading, class_impact, importance, c
             onClick={toggleAccordion}
           >
             <h3 className="text-black" style={{ fontSize: "20px", fontWeight: 700 }}>
-              Why should I address this error?
+              What does this mean for students?
             </h3>
             <ChevronDown
               className={`text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200 ${isAccordionOpen ? "rotate-180" : ""}`}
@@ -93,7 +93,18 @@ export default function InsightErrAddress({ loading, class_impact, importance, c
                       See Bloom's Math Here
                     </button>
                   </p>
-                  <p className="text-sm leading-relaxed text-black">{closingRemark}</p>
+                  <p className="text-sm mb-4 leading-relaxed text-black">{closingRemark}</p>
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2 ml-auto">
+                      <button className="cursor-pointer hover:bg-gray-100 rounded p-1 transition-colors">
+                        <ThumbsUp className="w-5 h-5 text-gray-400" aria-hidden="true" />
+                      </button>
+                      <button className="cursor-pointer hover:bg-gray-100 rounded p-1 transition-colors">
+                        <ThumbsDown className="w-5 h-5 text-gray-400" aria-hidden="true" />
+                      </button>
+                      <span className="text-xs text-black">This feels relevant to my students.</span>
+                    </div>
+                  </div>
                 </>
               )}
             </div>

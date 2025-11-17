@@ -62,18 +62,20 @@ export default function AlignedPractice() {
               <div className="mb-3">
                 <img
                   src="/aligned_practice_preview.png"
-                  alt="Sound and Blend lesson interface"
+                  alt="Build It lesson interface"
                   className="w-3/5 mx-auto rounded-lg shadow-md border border-gray-200"
                 />
-                <p className="text-xs text-gray-600 text-center mt-2">Sound and Blend</p>
+                <p className="text-xs text-gray-600 text-center mt-2">Build It</p>
               </div>
               <p className="text-sm mb-2 leading-relaxed text-black">
-                In <span style={{ fontWeight: 600 }}>Sound and Blend</span>, students see a teacher model blending the word one phoneme at a
-                time, and get to try on their own with choice words in <span style={{ fontWeight: 600 }}>Read it Fast</span>.
+                In <span style={{ fontWeight: 600 }}>Build It</span>, students build the words they've been learning to read. Students'
+                keyboards will always include "tricky" choices like b and d to give students additional practice matching the correct letter
+                shape with the correct phoneme.
               </p>
               <p className="text-sm leading-relaxed text-black">
-                Between frequent, strong model and practice in Bloom, and your daily practice with successive blending, students are getting
-                the exact practice they need to become confident blenders.
+                Between your intentional, targeted practice of confusable letters during visual and auditory drill and the practice students
+                get daily discriminating between similar letters in Build It, students are getting the extra reps they need to discriminate
+                between tricky letters and decode with confidence.
               </p>
             </div>
           )}

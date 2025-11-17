@@ -118,7 +118,7 @@ export default function InsightErrRecommend(props: Props) {
                   What to do
                 </h3>
                 <p className="text-sm mb-2 leading-relaxed text-black ml-4">{props.what_to_do.planned_routine}</p>
-                <ul className="list-disc list-inside text-sm mb-0 space-y-1 ml-6 text-black">
+                <ul className="list-disc list-outside pl-2 text-sm mb-0 space-y-1 ml-6 text-black">
                   {props.what_to_do.listen_for.map((item, index) => (
                     <li key={index} className="leading-relaxed italic">
                       {item}
@@ -134,7 +134,7 @@ export default function InsightErrRecommend(props: Props) {
                   <h4 className="mb-2 mt-4 text-black" style={{ fontSize: "14px", fontWeight: 600 }}>
                     How
                   </h4>
-                  <ul className="list-disc list-inside text-sm mb-2 space-y-1 ml-2 text-black">
+                  <ul className="list-disc list-outside pl-2 text-sm mb-2 space-y-1 ml-2 text-black">
                     {props.how.steps.map((step, index) => (
                       <li key={index} className="leading-relaxed">
                         {step}
@@ -144,7 +144,7 @@ export default function InsightErrRecommend(props: Props) {
                   <h4 className="mb-2 mt-4 text-black" style={{ fontSize: "14px", fontWeight: 600 }}>
                     Release to students
                   </h4>
-                  <ul className="list-disc list-inside text-sm mb-4 space-y-1 ml-2 text-black">
+                  <ul className="list-disc list-outside pl-2 text-sm mb-4 space-y-1 ml-2 text-black">
                     {props.loading
                       ? // Skeleton loading for release to students
                         Array.from({ length: 2 }).map((_, index) => (
@@ -189,7 +189,7 @@ export default function InsightErrRecommend(props: Props) {
                   {props.loading ? (
                     <div className="animate-pulse bg-gray-200 h-3 rounded-md w-32"></div>
                   ) : (
-                    <span className="text-xs text-black">This feels relevant to my students.</span>
+                    <span className="text-xs text-black">I used this recommendation.</span>
                   )}
                 </div>
               </div>

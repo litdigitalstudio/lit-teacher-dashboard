@@ -37,7 +37,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
   return (
     <div className="max-w-md mx-auto mt-8 p-8 border border-gray-200 rounded-lg shadow bg-white">
-      <img src="/bloom_logo.png" alt="Logo" className="mx-auto mb-4 h-12" />
+      <img src="/bloom-logo.png" alt="Logo" className="mx-auto mb-4 h-12" />
       <h2 className="text-2xl font-bold mb-6 text-center text-uppercase">Login</h2>
       <form onSubmit={handleSubmit}>
         <div className="mb-4">

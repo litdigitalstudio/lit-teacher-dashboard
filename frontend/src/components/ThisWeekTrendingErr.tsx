@@ -11,13 +11,13 @@ export default function InsightsActions() {
       <h3 className="mb-0" style={{ fontSize: "20px", fontWeight: "500" }}>
         This Week's Trending Errors
       </h3>
-      <p className="text-sm text-gray-600 mb-4">Week of November 3, 2025</p>
+      <p className="text-sm text-gray-600 mb-4">Week of December 8, 2025</p>
       <div dir="ltr" data-orientation="horizontal" data-slot="tabs" className="flex flex-col gap-2 w-full">
         <div
           role="tablist"
           aria-orientation="horizontal"
           data-slot="tabs-list"
-          className="bg-muted text-muted-foreground h-9 w-fit items-center justify-center rounded-xl p-[3px] flex mb-4"
+          className="bg-muted h-9 w-fit items-center justify-center rounded-xl p-[3px] flex mb-4"
           tabIndex={0}
           data-orientation="horizontal"
           style={{ outline: "none" }}
@@ -86,17 +86,17 @@ export default function InsightsActions() {
                       <tbody className="divide-y divide-gray-200">
                         <tr className="border-b border-gray-200" style={{ backgroundColor: "rgb(179, 229, 252)" }}>
                           <td className="px-4 py-3 text-sm" style={{ fontWeight: "600" }}>
-                            Initial consonant deletion
+                            Consonant Substitution
                           </td>
-                          <td className="px-4 py-3 text-sm">Blends & Digraphs</td>
-                          <td className="px-4 py-3 text-sm">60%</td>
-                          <td className="px-4 py-3 text-sm">18</td>
+                          <td className="px-4 py-3 text-sm">Using Letter Sounds</td>
+                          <td className="px-4 py-3 text-sm">50%</td>
+                          <td className="px-4 py-3 text-sm">15</td>
                         </tr>
                         <tr className="hover:bg-gray-50 border-b border-gray-200">
-                          <td className="px-4 py-3 text-sm">Short vowel confusion</td>
-                          <td className="px-4 py-3 text-sm">Blends & Digraphs</td>
-                          <td className="px-4 py-3 text-sm">25%</td>
-                          <td className="px-4 py-3 text-sm">6</td>
+                          <td className="px-4 py-3 text-sm">Short Vowel Confusion</td>
+                          <td className="px-4 py-3 text-sm">Using Letter Sounds</td>
+                          <td className="px-4 py-3 text-sm">47%</td>
+                          <td className="px-4 py-3 text-sm">14</td>
                         </tr>
                       </tbody>
                     </table>
@@ -105,14 +105,15 @@ export default function InsightsActions() {
               </div>
               <div className="flex items-center" style={{ width: "320px" }}>
                 <div
-                  className="bg-white border-2 border-gray-300 rounded-lg p-6 shadow-lg flex flex-col items-center w-full"
-                  style={{ borderLeft: "4px solid rgb(0, 145, 218)" }}
+                  className="bg-white border-2 rounded-lg p-6 shadow-lg flex flex-col items-center w-full"
+                  style={{ borderColor: "rgb(0, 145, 218)" }}
                 >
                   <h3 className="mb-4" style={{ fontSize: "20px", fontWeight: "700" }}>
                     Address This Trend
                   </h3>
                   <p className="text-center mb-4" style={{ fontSize: "16px", lineHeight: "1.5" }}>
-                    Model <span style={{ fontWeight: "700" }}>successive blending</span> in your UFLI Blending routine this week.
+                    Practice <span style={{ fontWeight: "700" }}>contrasting confusable letters</span> during Visual and Auditory Drills to
+                    strengthen letter recognition.
                   </p>
                   <button
                     data-slot="button"
@@ -159,29 +160,35 @@ export default function InsightsActions() {
                       <tbody className="divide-y divide-gray-200">
                         <tr className="border-b border-gray-200" style={{ backgroundColor: "rgb(179, 229, 252)" }}>
                           <td className="px-4 py-3 text-sm" style={{ fontWeight: "600" }}>
-                            Initial consonant deletion
+                            Consonant Substitution
                           </td>
-                          <td className="px-4 py-3 text-sm">Blends &amp; Digraphs</td>
-                          <td className="px-4 py-3 text-sm">60%</td>
-                          <td className="px-4 py-3 text-sm">18</td>
+                          <td className="px-4 py-3 text-sm">Using Letter Sounds</td>
+                          <td className="px-4 py-3 text-sm">50%</td>
+                          <td className="px-4 py-3 text-sm">15</td>
                         </tr>
                         <tr className="hover:bg-gray-50 border-b border-gray-200">
-                          <td className="px-4 py-3 text-sm">Short vowel confusion</td>
-                          <td className="px-4 py-3 text-sm">Blends &amp; Digraphs</td>
-                          <td className="px-4 py-3 text-sm">25%</td>
-                          <td className="px-4 py-3 text-sm">6</td>
+                          <td className="px-4 py-3 text-sm">Short Vowel Confusion</td>
+                          <td className="px-4 py-3 text-sm">Using Letter Sounds</td>
+                          <td className="px-4 py-3 text-sm">47%</td>
+                          <td className="px-4 py-3 text-sm">14</td>
                         </tr>
                         <tr className="hover:bg-gray-50 border-b border-gray-200">
-                          <td className="px-4 py-3 text-sm">Letter reversal</td>
-                          <td className="px-4 py-3 text-sm">Using Letter Patterns</td>
-                          <td className="px-4 py-3 text-sm">9%</td>
+                          <td className="px-4 py-3 text-sm">Short/Long Vowel Confusion</td>
+                          <td className="px-4 py-3 text-sm">Vowel-Consonant-e</td>
+                          <td className="px-4 py-3 text-sm">23%</td>
+                          <td className="px-4 py-3 text-sm">7</td>
+                        </tr>
+                        <tr className="hover:bg-gray-50 border-b border-gray-200">
+                          <td className="px-4 py-3 text-sm">Outer Consonant Deletion, Final Blend</td>
+                          <td className="px-4 py-3 text-sm">Blends &amp; Digraphs</td>
+                          <td className="px-4 py-3 text-sm">17%</td>
+                          <td className="px-4 py-3 text-sm">5</td>
+                        </tr>
+                        <tr className="hover:bg-gray-50 border-b border-gray-200">
+                          <td className="px-4 py-3 text-sm">Inner Consonant Deletion, Initial Blend</td>
+                          <td className="px-4 py-3 text-sm">Blends &amp; Digraphs</td>
+                          <td className="px-4 py-3 text-sm">10%</td>
                           <td className="px-4 py-3 text-sm">3</td>
-                        </tr>
-                        <tr className="hover:bg-gray-50 border-b border-gray-200">
-                          <td className="px-4 py-3 text-sm">Sound insertion</td>
-                          <td className="px-4 py-3 text-sm">Blends &amp; Digraphs</td>
-                          <td className="px-4 py-3 text-sm">5%</td>
-                          <td className="px-4 py-3 text-sm">2</td>
                         </tr>
                       </tbody>
                     </table>
@@ -190,14 +197,15 @@ export default function InsightsActions() {
               </div>
               <div className="flex items-center" style={{ width: "320px" }}>
                 <div
-                  className="bg-white border-2 border-gray-300 rounded-lg p-6 shadow-lg flex flex-col items-center w-full"
-                  style={{ borderLeft: "4px solid rgb(0, 145, 218)" }}
+                  className="bg-white border-2 rounded-lg p-6 shadow-lg flex flex-col items-center w-full"
+                  style={{ borderColor: "rgb(0, 145, 218)" }}
                 >
                   <h3 className="mb-4" style={{ fontSize: "20px", fontWeight: "700" }}>
                     Address This Trend
                   </h3>
                   <p className="text-center mb-4" style={{ fontSize: "16px", lineHeight: "1.5" }}>
-                    Model <span style={{ fontWeight: "700" }}>successive blending</span> in your UFLI Blending routine this week.
+                    Practice <span style={{ fontWeight: "700" }}>contrasting confusable letters</span> during Visual and Auditory Drills to
+                    strengthen letter recognition.
                   </p>
                   <button
                     data-slot="button"
