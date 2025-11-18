@@ -1,14 +1,35 @@
 import { Outlet } from "react-router";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { LogOut, Lightbulb, Users, BookOpen } from "lucide-react";
 import { useClientConfig } from "../context/useClientConfig";
 
 export default function Layout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const { setJwt } = useClientConfig();
+
+  // Helper function to determine if a path is active
+  const isActiveRoute = (path: string) => {
+    if (path === "/") {
+      return location.pathname === "/";
+    }
+    return location.pathname.startsWith(path);
+  };
+
+  // Helper function to get button classes based on active state
+  const getButtonClasses = (path: string) => {
+    const baseClasses =
+      "border justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive h-8 rounded-lg px-2.5 flex items-center gap-2";
+
+    if (isActiveRoute(path)) {
+      return `${baseClasses} border-bloom-blue bg-bloom-blue text-white`;
+    } else {
+      return `${baseClasses} border-gray-200 bg-background text-foreground hover:bg-accent hover:text-accent-foreground`;
+    }
+  };
 
   function handleLogout() {
     setJwt(null); // Clear JWT and session
@@ -25,24 +46,20 @@ export default function Layout() {
                 <img src="/bloom-logo.png" alt="bloom" className="h-7" />
               </button>
               <div className="flex gap-2 ml-4">
-                <button
-                  data-slot="button"
-                  onClick={() => navigate("/")}
-                  className="border-blue-600 justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive h-8 rounded-lg px-3 has-[>svg]:px-2.5 bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
-                >
+                <button data-slot="button" onClick={() => navigate("/")} className={getButtonClasses("/")}>
                   <Lightbulb className="h-4 w-4" aria-hidden="true" />
                   Insights
                 </button>
-                <button
-                  data-slot="button"
-                  className="border-gray-200 justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive border bg-background text-foreground hover:bg-accent hover:text-accent-foreground    h-8 rounded-md px-3 has-[>svg]:px-2.5 flex items-center gap-2"
-                >
+                <button data-slot="button" onClick={() => navigate("/students")} className={getButtonClasses("/students")}>
                   <Users className="h-4 w-4" aria-hidden="true" />
                   Students
                 </button>
                 <button
                   data-slot="button"
-                  className="border-gray-200 justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive border bg-background text-foreground hover:bg-accent hover:text-accent-foreground    h-8 rounded-md px-3 has-[>svg]:px-2.5 flex items-center gap-2"
+                  onClick={() => {
+                    /* Resources functionality not implemented yet */
+                  }}
+                  className={getButtonClasses("/resources")}
                 >
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                   Resources
@@ -54,7 +71,7 @@ export default function Layout() {
                 className="flex items-center gap-2 hover:bg-gray-100 px-3 py-2 rounded-md transition-colors"
                 onClick={() => setDropdownOpen((open) => !open)}
               >
-                <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                <div className="w-8 h-8 bg-bloom-blue rounded-full flex items-center justify-center">
                   <span className="text-white">R</span>
                 </div>
               </button>

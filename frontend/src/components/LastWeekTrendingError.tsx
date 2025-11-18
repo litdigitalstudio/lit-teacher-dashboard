@@ -1,6 +1,39 @@
+import { useNavigate } from "react-router-dom";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
 
+interface Student {
+  name: string;
+  color: string;
+}
+
 export default function LastWeekTrendingError() {
+  const navigate = useNavigate();
+
+  const studentsWithGrowth: Student[] = [
+    { name: "Darius", color: "rgb(230, 126, 34)" },
+    { name: "Marcus", color: "rgb(0, 150, 136)" },
+    { name: "Xavier", color: "rgb(94, 53, 177)" },
+    { name: "Zara", color: "rgb(240, 98, 146)" }
+  ];
+
+  const studentsStillWorking: Student[] = [
+    { name: "Elena", color: "rgb(155, 89, 182)" },
+    { name: "Imani", color: "rgb(255, 138, 101)" },
+    { name: "Malik", color: "rgb(255, 87, 34)" },
+    { name: "Maya", color: "rgb(121, 134, 203)" }
+  ];
+
+  const StudentButton = ({ student }: { student: Student }) => (
+    <button
+      data-slot="button"
+      onClick={() => navigate("/students")}
+      className="whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive hover:text-accent-foreground  rounded-md has-[>svg]:px-2.5 flex items-center gap-1 justify-start h-auto p-1 hover:bg-gray-100"
+    >
+      <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: student.color }}></div>
+      <span className="text-sm">{student.name}</span>
+    </button>
+  );
+
   return (
     <div>
       <div className="mb-3">
@@ -40,34 +73,9 @@ export default function LastWeekTrendingError() {
             <span style={{ fontWeight: 700 }}>4 students (13%)</span> showed growth in this skill last week!
           </p>
           <div className="grid grid-cols-3 gap-x-4 gap-y-2 mb-4 flex-1">
-            <button
-              data-slot="button"
-              className="whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive hover:text-accent-foreground  rounded-md has-[>svg]:px-2.5 flex items-center gap-1 justify-start h-auto p-1 hover:bg-gray-100"
-            >
-              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: "rgb(230, 126, 34)" }}></div>
-              <span className="text-sm">Darius</span>
-            </button>
-            <button
-              data-slot="button"
-              className="whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive hover:text-accent-foreground  rounded-md has-[>svg]:px-2.5 flex items-center gap-1 justify-start h-auto p-1 hover:bg-gray-100"
-            >
-              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: "rgb(0, 150, 136)" }}></div>
-              <span className="text-sm">Marcus</span>
-            </button>
-            <button
-              data-slot="button"
-              className="whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive hover:text-accent-foreground  rounded-md has-[>svg]:px-2.5 flex items-center gap-1 justify-start h-auto p-1 hover:bg-gray-100"
-            >
-              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: "rgb(94, 53, 177)" }}></div>
-              <span className="text-sm">Xavier</span>
-            </button>
-            <button
-              data-slot="button"
-              className="whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive hover:text-accent-foreground  rounded-md has-[>svg]:px-2.5 flex items-center gap-1 justify-start h-auto p-1 hover:bg-gray-100"
-            >
-              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: "rgb(240, 98, 146)" }}></div>
-              <span className="text-sm">Zara</span>
-            </button>
+            {studentsWithGrowth.map((student) => (
+              <StudentButton key={student.name} student={student} />
+            ))}
           </div>
           <button
             data-slot="button"
@@ -81,34 +89,9 @@ export default function LastWeekTrendingError() {
             <span style={{ fontWeight: 700 }}>4 students (13%)</span> are still working on /k/, /t/, and /p/ initial consonant deletion:
           </p>
           <div className="grid grid-cols-3 gap-x-4 gap-y-2 mb-4 flex-1">
-            <button
-              data-slot="button"
-              className="whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive hover:text-accent-foreground  rounded-md has-[>svg]:px-2.5 flex items-center gap-1 justify-start h-auto p-1 hover:bg-gray-100"
-            >
-              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: "rgb(155, 89, 182)" }}></div>
-              <span className="text-sm">Elena</span>
-            </button>
-            <button
-              data-slot="button"
-              className="whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive hover:text-accent-foreground  rounded-md has-[>svg]:px-2.5 flex items-center gap-1 justify-start h-auto p-1 hover:bg-gray-100"
-            >
-              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: "rgb(255, 138, 101)" }}></div>
-              <span className="text-sm">Imani</span>
-            </button>
-            <button
-              data-slot="button"
-              className="whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive hover:text-accent-foreground  rounded-md has-[>svg]:px-2.5 flex items-center gap-1 justify-start h-auto p-1 hover:bg-gray-100"
-            >
-              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: "rgb(255, 87, 34)" }}></div>
-              <span className="text-sm">Malik</span>
-            </button>
-            <button
-              data-slot="button"
-              className="whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20  aria-invalid:border-destructive hover:text-accent-foreground  rounded-md has-[>svg]:px-2.5 flex items-center gap-1 justify-start h-auto p-1 hover:bg-gray-100"
-            >
-              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: "rgb(121, 134, 203)" }}></div>
-              <span className="text-sm">Maya</span>
-            </button>
+            {studentsStillWorking.map((student) => (
+              <StudentButton key={student.name} student={student} />
+            ))}
           </div>
           <button
             data-slot="button"

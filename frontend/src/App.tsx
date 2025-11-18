@@ -10,6 +10,7 @@ import { client } from "./client/client.gen";
 import Agent from "./pages/Agent";
 import Utils from "./pages/Utils";
 import InsightAction from "./pages/InsightAction";
+import StudentRoster from "./pages/StudentRoster";
 
 export default function App() {
   const navigate = useNavigate();
@@ -44,6 +45,7 @@ export default function App() {
               <Route path="insights/:root_cause_key" element={<InsightAction />} />
               <Route path="agent" element={<Agent />} />
               <Route path="utils" element={<Utils />} />
+              <Route path="students/:student_id?" element={<StudentRoster />} />
             </Route>
           </Route>
         </Routes>
