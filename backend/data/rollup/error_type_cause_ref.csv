@@ -1,0 +1,10 @@
+error_type_id,cause_id,cause,significance,weight,cause_reference
+"E001, E002",1,One-to-many: this grapheme represents multiple phonemes.,gets stuck trying only one sound per letter,,
+"E001, E002",2,Visual discrimination: These letters have visual similarities making them trickier to distinguish.,misreading similar letters changes meaning,,
+"E001, E002",3,Articulation: These letters are produced similarly in the mouth. ,confusing similar sounds → spelling and decoding errors,,
+"E003, E005",4,Schwa insertion: Students are inserting a schwa ('uh') after stopped consonants and it's difficult to blend the word back together.,difficult to recognize sounded-out word,,
+"E003, E005",5,Phonological Awareness: Student hasn't yet developed the phonological skill of blending/ segmenting with sufficient accuracy to apply to print.,can't hear/manipulate sounds → can't apply phonics knowledge,,
+"E001, E002",6,Home Language Influence (Spanish): This grapheme represents a different phoneme in Spanish or this phoneme doesn't exist.,"not a deficit, predictable transfer pattern",,
+"E001, E002",7,Regional Influence (Southern): this phoneme is sometimes pronounced or coarticulated differently in the American South.,"valid language variance, not a reading difficulty, but can affect spelling",,
+E006,8,Word Predicting: Student isn't yet attending to every letter and sound in the word as they decode. ,lacks confidence or skill in decoding → relies on context instead of individual GPCs needed for automaticity,,
+"E001, E002, E003, E005",9,Letter/Sound Knowledge: Student hasn't yet mastered the grapheme/phoneme correspondence automatically enough.,"can't retrieve sound quickly → decoding stops, hard to remember full word",,

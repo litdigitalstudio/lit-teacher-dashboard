@@ -1,0 +1,64 @@
+name: lit-bloom-dashboard-demo
+version: "3.9"
+services:
+
+  db:
+    image: postgres:17.4
+    environment:
+      POSTGRES_USER: litdemodbuser
+      POSTGRES_PASSWORD: litdemodbpass
+      POSTGRES_DB: litdemo
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: backend
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./backend:/usr/src/app
+      - /usr/src/app/node_modules
+    develop:
+      watch:
+        - path: ./backend
+          target: /opt
+          action: sync+restart
+          ignore:
+            - requirements.txt
+        - path: ./requirements.txt
+          action: rebuild
+    environment:
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - MODEL_ID=${MODEL_ID}
+      - USE_PARALLEL_LLM=${USE_PARALLEL_LLM}
+      - POSTGRES_HOST=db
+      #- LLM_PROVIDER=ANTHROPIC_CLAUDE
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8081
+    ports:
+      - "3000:80"
+    develop:
+      watch:
+        - path: ./frontend
+          action: rebuild
+          ignore: 
+            - dist
+            - node_modules
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

@@ -1,0 +1,1011 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Api documentation",
+    "version": "1.0.0"
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "LlmCache": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "prompt_raw": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prompt_hash": {
+            "type": "string",
+            "minLength": 1
+          },
+          "response_json": {
+            "type": "object"
+          },
+          "expires_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt_raw",
+          "prompt_hash",
+          "response_json",
+          "expires_at"
+        ]
+      },
+      "Unauthorized": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The error name",
+            "example": "UNAUTHORIZED",
+            "default": "UNAUTHORIZED"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "An error message"
+          },
+          "status": {
+            "type": "number",
+            "description": "The status code of the exception",
+            "example": 401,
+            "default": 401
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericError"
+            },
+            "description": "A list of related errors"
+          },
+          "stack": {
+            "type": "string",
+            "description": "The stack trace (only in development mode)"
+          }
+        },
+        "required": [
+          "name",
+          "message",
+          "status"
+        ]
+      },
+      "GenericError": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The error name"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "An error message"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name",
+          "message"
+        ]
+      },
+      "Forbidden": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The error name",
+            "example": "FORBIDDEN",
+            "default": "FORBIDDEN"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "An error message"
+          },
+          "status": {
+            "type": "number",
+            "description": "The status code of the exception",
+            "example": 403,
+            "default": 403
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericError"
+            },
+            "description": "A list of related errors"
+          },
+          "stack": {
+            "type": "string",
+            "description": "The stack trace (only in development mode)"
+          }
+        },
+        "required": [
+          "name",
+          "message",
+          "status"
+        ]
+      },
+      "LlmCacheInsert": {
+        "type": "object",
+        "properties": {
+          "prompt_raw": {
+            "type": "string",
+            "minLength": 1
+          },
+          "response_json": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "prompt_raw",
+          "response_json"
+        ]
+      },
+      "PromptAskResponse": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "PromptAskRequestBody": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      },
+      "ExplainResponse": {
+        "type": "object",
+        "properties": {
+          "class_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "error_type_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "error_type_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "explanation": {
+            "$ref": "#/components/schemas/ExplanationResponse"
+          }
+        },
+        "required": [
+          "class_id",
+          "error_type_id",
+          "error_type_name",
+          "explanation"
+        ]
+      },
+      "ExplanationResponse": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "$ref": "#/components/schemas/ExplanationHeading"
+          },
+          "what": {
+            "$ref": "#/components/schemas/ExplanationWhat"
+          },
+          "why_to_address": {
+            "$ref": "#/components/schemas/ExplanationWhyToAddress"
+          },
+          "why_is_it_happening": {
+            "$ref": "#/components/schemas/ExplanationWhyIsItHappening"
+          }
+        },
+        "required": [
+          "heading",
+          "what",
+          "why_to_address",
+          "why_is_it_happening"
+        ]
+      },
+      "ExplanationHeading": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "emphasis": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "text",
+          "emphasis"
+        ]
+      },
+      "ExplanationWhat": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      },
+      "ExplanationWhyToAddress": {
+        "type": "object",
+        "properties": {
+          "importance": {
+            "type": "string",
+            "minLength": 1
+          },
+          "class_impact": {
+            "type": "string",
+            "minLength": 1
+          },
+          "closing": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "importance",
+          "class_impact",
+          "closing"
+        ]
+      },
+      "ExplanationWhyIsItHappening": {
+        "type": "object",
+        "properties": {
+          "bullets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "language_variation_notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "bullets",
+          "language_variation_notes"
+        ]
+      },
+      "RecommendResponse": {
+        "type": "object",
+        "properties": {
+          "class_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "error_type_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "error_type_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "routine_title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "students_to_focus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FocusStudent"
+            }
+          },
+          "what_to_do": {
+            "$ref": "#/components/schemas/RecommendationWhatToDo"
+          },
+          "next_try": {
+            "$ref": "#/components/schemas/RecommendationNextTry"
+          },
+          "how": {
+            "$ref": "#/components/schemas/RecommendationHow"
+          },
+          "look_and_listen_for": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "release_to_students": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "why_this_works": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "class_id",
+          "error_type_id",
+          "error_type_name",
+          "routine_title",
+          "students_to_focus",
+          "what_to_do",
+          "next_try",
+          "how",
+          "look_and_listen_for",
+          "release_to_students",
+          "why_this_works"
+        ]
+      },
+      "FocusStudent": {
+        "type": "object",
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "student_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "student_color": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "student_id",
+          "student_name"
+        ]
+      },
+      "RecommendationWhatToDo": {
+        "type": "object",
+        "properties": {
+          "planned_routine": {
+            "type": "string",
+            "minLength": 1
+          },
+          "listen_for": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "planned_routine",
+          "listen_for"
+        ]
+      },
+      "RecommendationNextTry": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "title",
+          "subtitle"
+        ]
+      },
+      "RecommendationHow": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "steps"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/rest/auth/login": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "description": "JWT token returned on successful login",
+        "operationId": "login",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "tags": [
+          "AuthController"
+        ]
+      }
+    },
+    "/rest/auth/logout": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "logout",
+        "parameters": [],
+        "tags": [
+          "AuthController"
+        ]
+      }
+    },
+    "/rest/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "getHealth",
+        "parameters": [],
+        "tags": [
+          "HealthController"
+        ]
+      }
+    },
+    "/rest/llm-cache": {
+      "post": {
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmCache"
+                }
+              }
+            },
+            "description": "Created LLM cache entry"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "500": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "operationId": "insertLlmCacheEntry",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LlmCacheInsert"
+              }
+            }
+          }
+        },
+        "tags": [
+          "LlmCacheController"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "number"
+                }
+              }
+            },
+            "description": "Number of cache entries deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "500": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "operationId": "flushLlmCache",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "tags": [
+          "LlmCacheController"
+        ]
+      }
+    },
+    "/rest/llm-cache/search": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmCache"
+                }
+              }
+            },
+            "description": "Found LLM cache entry"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Cache entry not found"
+          },
+          "500": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "operationId": "findLlmCacheByPrompt",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "prompt",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "LlmCacheController"
+        ]
+      }
+    },
+    "/rest/mock-data/ingest": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "tags": [
+          "MockDataController"
+        ],
+        "operationId": "mockDataControllerIngestMockData"
+      }
+    },
+    "/rest/prompt/ask": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptAskResponse"
+                }
+              }
+            },
+            "description": "Execute a prompt using the configured LLM"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "operationId": "askPrompt",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptAskRequestBody"
+              }
+            }
+          }
+        },
+        "tags": [
+          "PromptController"
+        ]
+      }
+    },
+    "/rest/rollups/{class_id}/explain/{error_type_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplainResponse"
+                }
+              }
+            },
+            "description": "Class-level rollups explanation"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "operationId": "getExplain",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "class_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "error_type_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "RollupController"
+        ]
+      }
+    },
+    "/rest/rollups/{class_id}/recommend/{error_type_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendResponse"
+                }
+              }
+            },
+            "description": "Class-level rollups recommendations"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "operationId": "getRecommend",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "class_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "error_type_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "RollupController"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "AuthController"
+    },
+    {
+      "name": "HealthController"
+    },
+    {
+      "name": "LlmCacheController"
+    },
+    {
+      "name": "MockDataController"
+    },
+    {
+      "name": "PromptController"
+    },
+    {
+      "name": "RollupController"
+    }
+  ]
+}

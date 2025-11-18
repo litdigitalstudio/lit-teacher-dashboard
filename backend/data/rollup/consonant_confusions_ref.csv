@@ -1,0 +1,21 @@
+target_consonant,error_consonant,top_consonant_confusion,example_min_pair,top1_cause_id,top2_cause_id,top3_cause_id,feature_overlap,notes
+b,p,/b/-/p/,bat–pat,3,6,,voicing,devoicing
+b,d,/b/-/d/,bot-dot,2,3,,,
+d,t,/d/-/t/,dip–tip,3,6,,voicing,devoicing
+d,b,/d/-/b/,dot-bot,2,3,,,
+f,v,/f/-/v/,fan–van,3,,,voicing,voiced error
+g,k,/g/-/k/,gap–cap,3,6,,voicing,devoicing
+k,g,/k/-/g/,cot–got,3,6,,voicing,voiced error
+k,t,/k/-/t/,cot–tot,3,,,place,fronting
+k,p,/k/-/p/,cot–pot,3,,,place,fronting
+l,r,/l/-/r/,led-red,3,,,,
+m,n,/m/-/n/,mat–nat,3,2,6,place,place substitution
+n,m,/n/-/m/,nap–map,3,2,6,place,place substitution
+p,b,/p/-/b/,pat–bat,3,6,,voicing,voiced error
+p,k,/p/-/k/,pat–cat,3,,,place,back-of-tongue shift
+r,l,/r/-/l/,red-led,3,,,,
+s,z,/s/-/z/,sip–zip,3,,,voicing,voiced error
+t,d,/t/-/d/,tap–dap,3,6,,voicing,voiced error
+t,k,/t/-/k/,tap–cap,3,,,place,back-of-tongue shift
+v,f,/v/-/f/,van–fan,3,6,,voicing,devoicing
+z,s,/z/-/s/,zip–sip,3,6,,voicing,devoicing
