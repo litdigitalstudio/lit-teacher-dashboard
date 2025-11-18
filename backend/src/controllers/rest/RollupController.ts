@@ -9,7 +9,7 @@ import { ClassRollup } from "../../models/ClassRollup.js";
 import { ErrorTypeCauseRef } from "../../models/ErrorTypeCauseRef.js";
 import { ExplanationResponse } from "../../models/ExplanationResponse.js";
 import { InstructionalRulesRef } from "../../models/InstructionalRulesRef.js";
-import { FocusStudent, RecommendationHow, RecommendationNextTry, RecommendationWhatToDo } from "../../models/RecommendationResponse.js";
+import { RecommendationResponse } from "../../models/RecommendationResponse.js";
 import { ClassRollupService } from "../../services/ClassRollupService.js";
 import { ConsonantConfusionsRefService } from "../../services/ConsonantConfusionsRefService.js";
 import { ErrorTypeCauseRefService } from "../../services/ErrorTypeCauseRefService.js";
@@ -18,73 +18,6 @@ import { PromptGenerationService } from "../../services/PromptGenerationService.
 import { RollupPromptService } from "../../services/RollupPromptService.js";
 import { StudentRollupService } from "../../services/StudentRollupService.js";
 import { VowelConfusionsRefService } from "../../services/VowelConfusionsRefService.js";
-
-class ExplainResponse {
-  @Required()
-  @Property()
-  class_id: string;
-
-  @Required()
-  @Property()
-  error_type_id: string;
-
-  @Required()
-  @Property()
-  error_type_name: string;
-
-  @Property()
-  @Required()
-  explanation: ExplanationResponse;
-}
-
-class RecommendResponse {
-  @Required()
-  @Property()
-  class_id: string;
-
-  @Required()
-  @Property()
-  error_type_id: string;
-
-  @Required()
-  @Property()
-  error_type_name: string;
-
-  @Property()
-  @Required()
-  routine_title: string;
-
-  @Property()
-  @Required()
-  @ArrayOf(FocusStudent)
-  students_to_focus: FocusStudent[];
-
-  @Property()
-  @Required()
-  what_to_do: RecommendationWhatToDo;
-
-  @Property()
-  @Required()
-  next_try: RecommendationNextTry;
-
-  @Property()
-  @Required()
-  how: RecommendationHow;
-
-  @Property()
-  @Required()
-  @CollectionOf(String)
-  look_and_listen_for: string[];
-
-  @Property()
-  @Required()
-  @CollectionOf(String)
-  release_to_students: string[];
-
-  @Property()
-  @Required()
-  why_this_works: string;
-}
 
 @Controller("/rollups")
 @JwtAuth()
@@ -122,7 +55,7 @@ export class RollupController {
    */
   @Get("/:class_id/explain/:error_type_id")
   @OperationId("getExplain")
-  @(Returns(200, ExplainResponse).Description("Class-level rollups explanation"))
+  @(Returns(200, ExplanationResponse).Description("Class-level rollups explanation"))
   async getExplain(@PathParams("class_id") class_id?: string, @PathParams("error_type_id") error_type_id?: string): Promise<any> {
     try {
       $log.info({ msg: `Fetching rollup explanation for class_id ${class_id} and error_type_id ${error_type_id}` });
@@ -148,7 +81,13 @@ export class RollupController {
       );
       $log.info({ msg: `Generated explanation`, has_explanation: !!explanation });
 
-      return { explanation, class_id, error_type_id, error_type_name: classRollup.error_type_name };
+      const response: ExplanationResponse = {
+        ...explanation,
+        class_id: class_id!,
+        error_type_id: error_type_id!,
+        error_type_name: classRollup.error_type_name
+      };
+      return response;
     } catch (error) {
       $log.error({ msg: "Failed to load class-level rollup explanation", error });
       return { error: "Failed to load rollup explanation." };
@@ -161,7 +100,7 @@ export class RollupController {
    */
   @Get("/:class_id/recommend/:error_type_id")
   @OperationId("getRecommend")
-  @(Returns(200, RecommendResponse).Description("Class-level rollups recommendations"))
+  @(Returns(200, RecommendationResponse).Description("Class-level rollups recommendations"))
   async getRecommend(@PathParams("class_id") class_id?: string, @PathParams("error_type_id") error_type_id?: string): Promise<any> {
     try {
       $log.info({ msg: `Fetching rollup recommendations for class_id ${class_id} and error_type_id ${error_type_id}` });
@@ -179,12 +118,13 @@ export class RollupController {
       // Generate recommendations using LLM with instructional rules data
       const recommendation = await this.rollupPromptService.generateRecommendations(classRollup, instructionalRef, students);
 
-      return {
+      const recResponse = {
         ...recommendation,
-        class_id,
-        error_type_id,
+        class_id: class_id!,
+        error_type_id: error_type_id!,
         error_type_name: classRollup.error_type_name
       };
+      return recResponse;
     } catch (error) {
       $log.error({ msg: "Failed to load class-level rollup recommendations", error });
       return { error: "Failed to load rollup recommendations." };

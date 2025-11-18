@@ -16,7 +16,7 @@ export class StudentRollupService {
   }
 
   async findStudentsByClassIdAndErrorType(classId: string, errorTypeId: string): Promise<StudentRollup[]> {
-    const query = "SELECT * FROM lit.student_rollup WHERE class_id = $1 AND top1_error_type_id = $2 ORDER BY student_name";
+    const query = "SELECT * FROM lit.student_rollup WHERE class_id = $1 AND top1_error_type_id = $2 ORDER BY top1_count desc";
     const { rows } = await this.pool.query<StudentRollup>(query, [classId, errorTypeId]);
     return rows.map(this.mapRowToStudentRollup);
   }

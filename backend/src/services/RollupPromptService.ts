@@ -28,28 +28,31 @@ export class RollupPromptService {
    * Generate fallback explanation payload when LLM is unavailable
    */
   private getFallbackExplanation(classRollup: ClassRollup): ExplanationResponse {
+    // Return static fallback example per request (ignores incoming classRollup data)
     return {
+      class_id: "CVC_DEMO_001",
+      error_type_id: "E002",
+      error_type_name: "Consonant Substitution",
       heading: {
-        text: `Focus on ${classRollup.error_type_name || ""}`,
-        emphasis: "Focused practice"
+        text: "Strengthen Visual and Auditory Drill by contrasting confusables to build letter discrimination",
+        emphasis: "contrasting confusables"
       },
       what: {
-        title: classRollup.error_type_name || "",
-        body: `${classRollup.error_type_name || ""} means students are still building this phonics skill. For example, two students showed this pattern in recent work.`
+        text: "Consonant substitution means students are reading one consonant sound in place of another—they're substituting a different initial or final consonant sound than what's actually written. For example, Aaliyah P. read 'dap' instead of 'tap' and Marcus K. read 'ben' instead of 'pen.'"
       },
       why_to_address: {
-        importance: "When students show this pattern, it's harder for them to read words accurately and fluently.",
-        class_impact: `In your class, this affected ${classRollup.students_affected_count ?? 0} students (${(classRollup as any).students_affected_pct ?? 0}%). See Bloom's Math Here.`,
-        closing: "Strengthening this skill will have a positive effect on your class overall."
+        importance:
+          "When students substitute consonant sounds, it's harder for them to decode words accurately, which slows down their reading fluency and makes it tougher to understand what they're reading. As they build stronger letter recognition and visual discrimination skills, they'll be able to decode words faster and with greater confidence, which opens the door to better comprehension.",
+        class_impact:
+          "Right now, this is affecting 15 students in your class (50%). Supporting them with targeted practice in distinguishing these similar-looking letters will help them develop the accurate letter recognition they need to become fluent, confident readers.",
+        closing:
+          "Supporting them with this will help them build the visual discrimination skills they need to decode accurately and read with greater fluency and understanding."
       },
       why_is_it_happening: {
-        bullets: [
-          "Students are still building their decoding and sound-mapping skills.",
-          "They need more practice applying sounds consistently."
-        ],
+        text: "This often happens when students are still building their visual discrimination skills—some consonant letters look quite similar to each other, which makes them trickier to distinguish at a glance. As students develop stronger visual memory for letter shapes and their corresponding sounds, this pattern typically resolves.",
         language_variation_notes: []
       }
-    };
+    } as ExplanationResponse;
   }
 
   /**
@@ -60,38 +63,41 @@ export class RollupPromptService {
     instructionalRule: InstructionalRulesRef | null,
     focusStudents: FocusStudent[]
   ): RecommendationResponse {
-    const routine = instructionalRule?.primary_ufli_routine || "Blending";
-    const action = instructionalRule?.instructional_action_input || "Successive Blending";
+    // Return static fallback recommendation per request (ignores incoming data)
     return {
-      routine_title: `UFLI Routine ${routine}`,
-      students_to_focus: focusStudents,
+      class_id: "CVC_DEMO_001",
+      error_type_id: "E002",
+      error_type_name: "Consonant Substitution",
+      routine_title: "UFLI Routine(s): 2+3: Visual and Auditory Drill",
+      students_to_focus: [
+        { student_id: "S02", student_name: "Aaliyah P.", student_color: "#4ECDC4", student_confusion: "t and d" },
+        { student_id: "S07", student_name: "Marcus K.", student_color: "#FCBAD3", student_confusion: "p and b" },
+        { student_id: "S13", student_name: "Andre B.", student_color: "#FFA07A", student_confusion: "b and d" },
+        { student_id: "S05", student_name: "Darius T.", student_color: "#F38181", student_confusion: "b and d" },
+        { student_id: "S10", student_name: "Zara N.", student_color: "#C7CEEA", student_confusion: "t and d" },
+        { student_id: "S15", student_name: "Xavier J.", student_color: "#F7DC6F", student_confusion: "p and b" }
+      ],
       what_to_do: {
-        listen_for: [
-          `While executing your planned ${routine} routine, listen for: Can students say the full word when they are blending orally?`
-        ]
-      },
-      next_try: {
-        title: `If not, try: ${action}`,
-        subtitle: "Blend one phoneme at a time until the full word is formed"
-      },
-      how: {
-        steps: [
-          "Consider modeling with the first word on your blending list",
-          "You might say the first phoneme → student repeats",
-          "One approach: Add the vowel and blend → student attempts",
-          "Add the final phoneme and read the whole word"
-        ]
+        title:
+          "Consider contrasting confusables during your Visual and Auditory Drill routine to help students build stronger mental pictures of look-alike letters and their sounds.",
+        title_emphasis: "contrasting confusables",
+        how: {
+          steps: [
+            "Display the two confused letters side-by-side and point out the visual difference. For example: 'The stick is on this side for /b/, on the other side for /d/'",
+            "Show the first letter and ask: 'What sound?' → Students respond with the sound. Repeat with the second letter.",
+            "Mix the letters rapidly, increasing speed as students gain confidence, and gradually add in additional letters.",
+            "Change the order frequently—for example: b, d, d, d, b, d, a, b—to keep students actively thinking.",
+            "When students confuse the letters, pause and remind them about the visual difference: 'Wait, that's b, not d. The stick is on this side for /b/.'"
+          ]
+        }
       },
       look_and_listen_for: [
-        "Are students able to hold each sound in their mind as they build toward the full word?",
-        "Do they blend smoothly without pausing between phonemes?"
+        "Students should name the sound confidently without hesitation when you show each letter in isolation or in words.",
+        "Students should notice and self-correct when they mix up the letters, saying things like 'Wait, that's b, not d' as they build awareness of the visual and sound differences."
       ],
-      release_to_students: [
-        "Consider giving an individual turn to one of your focus students",
-        "You might keep using this structure during blending routines all week"
-      ],
-      why_this_works: "Adding one phoneme at a time reduces cognitive load as students are still building blending skills."
-    };
+      why_this_works:
+        "Contrasting confusables side-by-side with repeated visual and auditory practice strengthens students' mental representations of similar-looking letters, leading to faster, more accurate letter recognition and smoother decoding."
+    } as RecommendationResponse;
   }
 
   /**
@@ -130,8 +136,6 @@ export class RollupPromptService {
         student_names_short: studentNames.slice(0, 2).join(" and ") || "",
         student_names_list: studentNames.slice(0, 3).join(", ") || "",
         skill_domain: (classRollup as any).skill_domain ?? "",
-        top_confusion:
-          [classRollup.top1_confusion, classRollup.top2_confusion, classRollup.top3_confusion].filter(Boolean).join(", ") || "",
         representative_examples_json: JSON.stringify(classRollup.representative_examples_json || []),
         students_affected_count: classRollup.students_affected_count ?? 0,
         students_affected_pct: (classRollup.students_affected_pct ?? 0) * 100,
@@ -178,21 +182,14 @@ export class RollupPromptService {
     instructionalRule: InstructionalRulesRef | null,
     relevantStudents: StudentRollup[]
   ): Promise<RecommendationResponse> {
-    // Build focus students from relevantStudents (preferred) or representative examples (fallback)
-    const focusStudents =
-      Array.isArray(relevantStudents) && relevantStudents.length > 0
-        ? relevantStudents.slice(0, 4).map((student: any) => ({
-            student_id: student?.student_id ?? "",
-            student_name: student?.student_name ?? [student?.first_name, student?.last_name].filter(Boolean).join(" "),
-            student_color: student?.student_color ?? ""
-          }))
-        : Array.isArray((classRollup as any).representative_examples_json)
-          ? (classRollup as any).representative_examples_json.slice(0, 4).map((example: any) => ({
-              student_id: example?.student_id ?? "",
-              student_name: example?.student_name ?? "",
-              student_color: example?.student_color ?? ""
-            }))
-          : [];
+    const focusStudents = Array.isArray(relevantStudents)
+      ? relevantStudents.slice(0, 6).map((student: any) => ({
+          student_id: student?.student_id ?? "",
+          student_name: student?.student_name ?? "",
+          student_color: student?.student_color ?? "",
+          student_confusion: student.top_consonant_confusion ?? ""
+        }))
+      : [];
 
     if (!this.MODEL_ID || !this.AWS_REGION || !instructionalRule) {
       if (!instructionalRule) {

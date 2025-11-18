@@ -11,27 +11,9 @@ export class FocusStudent {
 
   @Property()
   student_color?: string;
-}
 
-export class RecommendationWhatToDo {
-  @Required()
   @Property()
-  planned_routine: string;
-
-  @Required()
-  @Property()
-  @ArrayOf(String)
-  listen_for: string[];
-}
-
-export class RecommendationNextTry {
-  @Required()
-  @Property()
-  title: string;
-
-  @Required()
-  @Property()
-  subtitle: string;
+  student_confusion?: string;
 }
 
 export class RecommendationHow {
@@ -40,7 +22,30 @@ export class RecommendationHow {
   steps: string[];
 }
 
+export class RecommendationWhatToDo {
+  @Required()
+  @Property()
+  title: string;
+
+  @Required()
+  @Property()
+  title_emphasis: string;
+
+  @Required()
+  @Property()
+  how: RecommendationHow;
+}
+
 export class RecommendationResponse {
+  @Property()
+  class_id?: string;
+
+  @Property()
+  error_type_id?: string;
+
+  @Property()
+  error_type_name?: string;
+
   @Required()
   @Property()
   routine_title: string;
@@ -55,22 +60,9 @@ export class RecommendationResponse {
   what_to_do: RecommendationWhatToDo;
 
   @Required()
-  @Property()
-  next_try: RecommendationNextTry;
-
-  @Required()
-  @Property()
-  how: RecommendationHow;
-
-  @Required()
   @Property(String)
   @ArrayOf(String)
   look_and_listen_for: string[];
-
-  @Required()
-  @Property(String)
-  @ArrayOf(String)
-  release_to_students: string[];
 
   @Required()
   @Property()
