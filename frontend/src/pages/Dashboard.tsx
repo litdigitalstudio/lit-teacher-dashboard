@@ -3,11 +3,11 @@ import LastWeekTrendingError from "../components/LastWeekTrendingError";
 import MetricsThatMatter from "../components/MetricsThatMatter";
 import ShoutOuts from "../components/ShoutOuts";
 import { useEffect, useState } from "react";
-import { getExplain, type ExplainResponse } from "../client";
+import { getExplain, type ExplanationResponse } from "../client";
 import { renderHeadingWithEmphasis } from "../utils";
 
 export default function Dashboard() {
-  const [results, setResults] = useState<ExplainResponse | null>(null);
+  const [results, setResults] = useState<ExplanationResponse | null>(null);
   const [explainLoading, setExplainLoading] = useState(true);
   const [explainError, setExplainError] = useState<string | null>(null);
 
@@ -19,7 +19,7 @@ export default function Dashboard() {
       try {
         const response = await getExplain({ path: { class_id: "CVC_DEMO_001", error_type_id: "E002" } });
         if (response && response.data) {
-          setResults(response.data as ExplainResponse);
+          setResults(response.data as ExplanationResponse);
         } else {
           setExplainError("No insights data available.");
         }
@@ -74,10 +74,7 @@ export default function Dashboard() {
         <ThisWeekTrendingErr
           explainLoading={explainLoading}
           explainError={explainError}
-          addressInstructions={renderHeadingWithEmphasis(
-            results?.explanation?.heading?.text || "",
-            results?.explanation?.heading?.emphasis || ""
-          )}
+          addressInstructions={renderHeadingWithEmphasis(results?.heading?.text || "", results?.heading?.emphasis || "")}
         />
       </div>
 
