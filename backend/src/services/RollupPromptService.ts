@@ -38,13 +38,14 @@ export class RollupPromptService {
         emphasis: "contrasting confusables"
       },
       what: {
+        title: "Consonant Substitution",
         text: "Consonant substitution means students are reading one consonant sound in place of another—they're substituting a different initial or final consonant sound than what's actually written. For example, Aaliyah P. read 'dap' instead of 'tap' and Marcus K. read 'ben' instead of 'pen.'"
       },
       why_to_address: {
         importance:
           "When students substitute consonant sounds, it's harder for them to decode words accurately, which slows down their reading fluency and makes it tougher to understand what they're reading. As they build stronger letter recognition and visual discrimination skills, they'll be able to decode words faster and with greater confidence, which opens the door to better comprehension.",
-        class_impact:
-          "Right now, this is affecting 15 students in your class (50%). Supporting them with targeted practice in distinguishing these similar-looking letters will help them develop the accurate letter recognition they need to become fluent, confident readers.",
+        class_impact: "Right now, this is affecting 15 students in your class (50%).",
+        class_impact_emphasis: "15 students in your class (50%)",
         closing:
           "Supporting them with this will help them build the visual discrimination skills they need to decode accurately and read with greater fluency and understanding."
       },
@@ -69,6 +70,7 @@ export class RollupPromptService {
       error_type_id: "E002",
       error_type_name: "Consonant Substitution",
       routine_title: "UFLI Routine(s): 2+3: Visual and Auditory Drill",
+      routine_title_emphasis: "UFLI Routine(s):",
       students_to_focus: [
         { student_id: "S02", student_name: "Aaliyah P.", student_color: "#4ECDC4", student_confusion: "t and d" },
         { student_id: "S07", student_name: "Marcus K.", student_color: "#FCBAD3", student_confusion: "p and b" },

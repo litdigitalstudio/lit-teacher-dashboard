@@ -26,7 +26,13 @@ export const renderHeadingWithEmphasis = (text: string, emphasis: string) => {
         // Check if this part matches the emphasis phrase (case insensitive)
         const shouldEmphasize = part.toLowerCase() === emphasisPhrase.toLowerCase();
 
-        return shouldEmphasize ? <strong key={index}>{part}</strong> : part;
+        return shouldEmphasize ? (
+          <strong key={index} style={{ fontWeight: 700 }}>
+            {part}
+          </strong>
+        ) : (
+          part
+        );
       })}
     </>
   );

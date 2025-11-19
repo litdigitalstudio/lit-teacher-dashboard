@@ -51,6 +51,10 @@ export class RecommendationResponse {
   routine_title: string;
 
   @Required()
+  @Property()
+  routine_title_emphasis: string;
+
+  @Required()
   @Property(FocusStudent)
   @ArrayOf(FocusStudent)
   students_to_focus: FocusStudent[];

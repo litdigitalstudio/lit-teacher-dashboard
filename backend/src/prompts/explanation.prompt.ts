@@ -65,7 +65,7 @@ what (2 sentences max):
 why_to_address (3-4 sentences max):
 - Use conversational, warm tone with asset-based framing throughout.
 - Paragraph 1 (1-2 sentences): Use impact field to explain the developmental consequence. Frame as "When students [error pattern], it's harder for them to [reading outcome from impact]." Then add: "As they build this skill, they'll be able to [positive outcome from impact]."
-- Paragraph 2 (1-2 sentences): Reference students_affected_count and students_affected_pct. Frame positively as "Right now, this is affecting [count] students in your class ([pct]%). (Link: See Bloom’s math here.) Supporting them with this will help [positive framing of impact]."
+- Paragraph 2 (1-2 sentences): Reference students_affected_count and students_affected_pct. Frame positively as "Right now, this is affecting [count] students in your class ([pct]%)."
 - Use developmental language: "it's harder to" not "can't," "as they build" not "once they fix"
 
 why_is_it_happening (2-3 sentences max for main explanation):
@@ -88,11 +88,13 @@ Return ONLY valid JSON matching this exact schema (no extra commentary):
     "emphasis": "instructional_action_input phrase only"
   }},
   "what": {{
+    "title": "error_type_name"
     "text": "two sentence explanation using error_type_name, description, and 2 student examples from representative_examples_json"
   }},
   "why_to_address": {{
     "importance": "parapgraph 1 text",
     "class_impact": "paragraph 2 text",
+    "class_impact_emphasis": "students_affected_count students in your class (students_affected_pct%)",
     "closing": "Supporting them with this will help [positive framing of impact]."
   }},
   "why_is_it_happening": {{

@@ -235,7 +235,7 @@ describe("StudentRollupService", () => {
       });
 
       expect(poolQueryMock).toHaveBeenCalledWith(
-        "SELECT * FROM lit.student_rollup WHERE class_id = $1 AND top1_error_type_id = $2 ORDER BY student_name",
+        "SELECT * FROM lit.student_rollup WHERE class_id = $1 AND top1_error_type_id = $2 ORDER BY top1_count desc",
         [classId, errorTypeId]
       );
     });
@@ -249,7 +249,7 @@ describe("StudentRollupService", () => {
 
       expect(result).toEqual([]);
       expect(poolQueryMock).toHaveBeenCalledWith(
-        "SELECT * FROM lit.student_rollup WHERE class_id = $1 AND top1_error_type_id = $2 ORDER BY student_name",
+        "SELECT * FROM lit.student_rollup WHERE class_id = $1 AND top1_error_type_id = $2 ORDER BY top1_count desc",
         [classId, errorTypeId]
       );
     });
@@ -271,7 +271,7 @@ describe("StudentRollupService", () => {
 
       expect(result).toEqual([]);
       expect(poolQueryMock).toHaveBeenCalledWith(
-        "SELECT * FROM lit.student_rollup WHERE class_id = $1 AND top1_error_type_id = $2 ORDER BY student_name",
+        "SELECT * FROM lit.student_rollup WHERE class_id = $1 AND top1_error_type_id = $2 ORDER BY top1_count desc",
         [classId, errorTypeId]
       );
     });

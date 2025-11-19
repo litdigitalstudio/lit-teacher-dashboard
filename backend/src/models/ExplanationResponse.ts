@@ -13,6 +13,10 @@ export class ExplanationHeading {
 export class ExplanationWhat {
   @Required()
   @Property()
+  title: string;
+
+  @Required()
+  @Property()
   text: string;
 }
 
@@ -24,6 +28,10 @@ export class ExplanationWhyToAddress {
   @Required()
   @Property()
   class_impact: string;
+
+  @Required()
+  @Property()
+  class_impact_emphasis: string;
 
   @Required()
   @Property()

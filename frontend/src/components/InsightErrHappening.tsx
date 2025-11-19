@@ -3,10 +3,10 @@ import { useState } from "react";
 
 interface Props {
   loading: boolean;
-  bullets: string[];
+  text: string;
 }
 
-export default function InsightErrHappening({ loading, bullets }: Props) {
+export default function InsightErrHappening({ loading, text }: Props) {
   const [isAccordionOpen, setIsAccordionOpen] = useState(false);
 
   const toggleAccordion = () => {
@@ -63,16 +63,7 @@ export default function InsightErrHappening({ loading, bullets }: Props) {
         >
           {isAccordionOpen && (
             <div className="px-6 pb-4 pt-1">
-              <ul className="list-disc list-outside pl-2 text-sm leading-relaxed text-black mb-3 space-y-1 ml-6">
-                {loading
-                  ? // Skeleton loading with 3 default bullets
-                    Array.from({ length: 3 }).map((_, index) => (
-                      <li key={`skeleton-${index}`}>
-                        <div className="animate-pulse bg-gray-200 h-4 rounded-md w-full max-w-xs"></div>
-                      </li>
-                    ))
-                  : bullets.map((bullet, index) => <li key={index}>{bullet}</li>)}
-              </ul>
+              <div className="text-sm leading-relaxed text-black mb-3">{text}</div>
               <button
                 data-slot="button"
                 className="border-gray-200 inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive border bg-background text-foreground hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5"

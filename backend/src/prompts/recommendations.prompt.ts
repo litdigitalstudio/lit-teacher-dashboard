@@ -71,6 +71,7 @@ why_this_works (1 sentence):
 Return ONLY valid JSON matching this exact schema (no extra keys or commentary):
 {{
   "routine_title": "UFLI Routine(s): {primary_ufli_routine}",
+  "routine_title_emphasis": "UFLI Routine(s):",
   "students_to_focus": [{{"student_id":"S01","student_name":"Name","student_color":"#FF5733", "student_confusion":"b and d"}}],
   "what_to_do": {{
     "title":"Consider {instructional_action_input} during your {primary_ufli_routine} routine(s)...",

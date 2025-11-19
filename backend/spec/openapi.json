@@ -257,12 +257,17 @@
       "ExplanationWhat": {
         "type": "object",
         "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
           "text": {
             "type": "string",
             "minLength": 1
           }
         },
         "required": [
+          "title",
           "text"
         ]
       },
@@ -277,6 +282,10 @@
             "type": "string",
             "minLength": 1
           },
+          "class_impact_emphasis": {
+            "type": "string",
+            "minLength": 1
+          },
           "closing": {
             "type": "string",
             "minLength": 1
@@ -285,6 +294,7 @@
         "required": [
           "importance",
           "class_impact",
+          "class_impact_emphasis",
           "closing"
         ]
       },
@@ -323,6 +333,10 @@
             "type": "string",
             "minLength": 1
           },
+          "routine_title_emphasis": {
+            "type": "string",
+            "minLength": 1
+          },
           "students_to_focus": {
             "type": "array",
             "items": {
@@ -345,6 +359,7 @@
         },
         "required": [
           "routine_title",
+          "routine_title_emphasis",
           "students_to_focus",
           "what_to_do",
           "look_and_listen_for",

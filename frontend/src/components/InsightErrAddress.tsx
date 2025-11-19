@@ -1,14 +1,16 @@
 import { ChevronDown, ThumbsUp, ThumbsDown } from "lucide-react";
 import { useState } from "react";
+import { renderHeadingWithEmphasis } from "../utils";
 
 interface Props {
   loading: boolean;
   class_impact: string;
+  class_impact_emphasis: string;
   importance: string;
   closingRemark: string;
 }
 
-export default function InsightErrAddress({ loading, class_impact, importance, closingRemark }: Props) {
+export default function InsightErrAddress({ loading, class_impact, class_impact_emphasis, importance, closingRemark }: Props) {
   const [isAccordionOpen, setIsAccordionOpen] = useState(false);
 
   const toggleAccordion = () => {
@@ -84,7 +86,7 @@ export default function InsightErrAddress({ loading, class_impact, importance, c
                 <>
                   <p className="text-sm mb-2 leading-relaxed text-black">{importance}</p>
                   <p className="text-sm mb-2 leading-relaxed text-black">
-                    {class_impact}{" "}
+                    {renderHeadingWithEmphasis(class_impact, class_impact_emphasis)}{" "}
                     <button
                       data-slot="button"
                       className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive text-primary underline-offset-4 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto p-0 hover:underline"
