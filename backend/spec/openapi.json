@@ -205,35 +205,18 @@
           "prompt"
         ]
       },
-      "ExplainResponse": {
-        "type": "object",
-        "properties": {
-          "class_id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "error_type_id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "error_type_name": {
-            "type": "string",
-            "minLength": 1
-          },
-          "explanation": {
-            "$ref": "#/components/schemas/ExplanationResponse"
-          }
-        },
-        "required": [
-          "class_id",
-          "error_type_id",
-          "error_type_name",
-          "explanation"
-        ]
-      },
       "ExplanationResponse": {
         "type": "object",
         "properties": {
+          "class_id": {
+            "type": "string"
+          },
+          "error_type_id": {
+            "type": "string"
+          },
+          "error_type_name": {
+            "type": "string"
+          },
           "heading": {
             "$ref": "#/components/schemas/ExplanationHeading"
           },
@@ -274,18 +257,13 @@
       "ExplanationWhat": {
         "type": "object",
         "properties": {
-          "title": {
-            "type": "string",
-            "minLength": 1
-          },
-          "body": {
+          "text": {
             "type": "string",
             "minLength": 1
           }
         },
         "required": [
-          "title",
-          "body"
+          "text"
         ]
       },
       "ExplanationWhyToAddress": {
@@ -313,11 +291,9 @@
       "ExplanationWhyIsItHappening": {
         "type": "object",
         "properties": {
-          "bullets": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "text": {
+            "type": "string",
+            "minLength": 1
           },
           "language_variation_notes": {
             "type": "array",
@@ -327,24 +303,21 @@
           }
         },
         "required": [
-          "bullets",
+          "text",
           "language_variation_notes"
         ]
       },
-      "RecommendResponse": {
+      "RecommendationResponse": {
         "type": "object",
         "properties": {
           "class_id": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "error_type_id": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "error_type_name": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "routine_title": {
             "type": "string",
@@ -359,19 +332,7 @@
           "what_to_do": {
             "$ref": "#/components/schemas/RecommendationWhatToDo"
           },
-          "next_try": {
-            "$ref": "#/components/schemas/RecommendationNextTry"
-          },
-          "how": {
-            "$ref": "#/components/schemas/RecommendationHow"
-          },
           "look_and_listen_for": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "release_to_students": {
             "type": "array",
             "items": {
               "type": "string"
@@ -383,16 +344,10 @@
           }
         },
         "required": [
-          "class_id",
-          "error_type_id",
-          "error_type_name",
           "routine_title",
           "students_to_focus",
           "what_to_do",
-          "next_try",
-          "how",
           "look_and_listen_for",
-          "release_to_students",
           "why_this_works"
         ]
       },
@@ -409,6 +364,9 @@
           },
           "student_color": {
             "type": "string"
+          },
+          "student_confusion": {
+            "type": "string"
           }
         },
         "required": [
@@ -419,37 +377,22 @@
       "RecommendationWhatToDo": {
         "type": "object",
         "properties": {
-          "planned_routine": {
-            "type": "string",
-            "minLength": 1
-          },
-          "listen_for": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "planned_routine",
-          "listen_for"
-        ]
-      },
-      "RecommendationNextTry": {
-        "type": "object",
-        "properties": {
           "title": {
             "type": "string",
             "minLength": 1
           },
-          "subtitle": {
+          "title_emphasis": {
             "type": "string",
             "minLength": 1
+          },
+          "how": {
+            "$ref": "#/components/schemas/RecommendationHow"
           }
         },
         "required": [
           "title",
-          "subtitle"
+          "title_emphasis",
+          "how"
         ]
       },
       "RecommendationHow": {
@@ -868,7 +811,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ExplainResponse"
+                  "$ref": "#/components/schemas/ExplanationResponse"
                 }
               }
             },
@@ -931,7 +874,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RecommendResponse"
+                  "$ref": "#/components/schemas/RecommendationResponse"
                 }
               }
             },
