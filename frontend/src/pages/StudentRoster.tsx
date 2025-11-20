@@ -3,6 +3,7 @@ import { ChevronDown, ArrowUpDown, GripVertical, Info, Check } from "lucide-reac
 import type { Student } from "../components/RosterStudentRow";
 import RosterStudentRow from "../components/RosterStudentRow";
 import RosterFilters, { type FilterState } from "../components/RosterFilters";
+import Tooltip from "../components/Tooltip";
 
 type SortField = "student" | "module" | "dailyCompletion" | "errorTrend";
 type SortOrder = "asc" | "desc";
@@ -418,7 +419,14 @@ export default function StudentRoster() {
   const [studentSortOption, setStudentSortOption] = useState<StudentSortOption | null>(null);
   const [nameFormat, setNameFormat] = useState<NameFormat>("first_last");
   const [isStudentDropdownOpen, setIsStudentDropdownOpen] = useState(false);
+  const [showDailyCompletionTooltip, setShowDailyCompletionTooltip] = useState(false);
+  const [dailyCompletionTooltipPosition, setDailyCompletionTooltipPosition] = useState({
+    top: 0,
+    left: 0,
+    arrowOffsetPx: 0
+  });
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const dailyCompletionTooltipRef = useRef<HTMLButtonElement>(null);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -484,6 +492,44 @@ export default function StudentRoster() {
     setSortField("student");
     // Clear other sorting when using student dropdown
     setIsStudentDropdownOpen(false);
+  };
+
+  const handleDailyCompletionTooltipMouseEnter = () => {
+    if (dailyCompletionTooltipRef.current) {
+      const buttonRect = dailyCompletionTooltipRef.current.getBoundingClientRect();
+      const tooltipWidth = 240; // Approximate width for tooltip content
+      const viewportWidth = window.innerWidth;
+
+      // Calculate the button's center position
+      const buttonCenterX = buttonRect.left + buttonRect.width / 2;
+
+      // Position tooltip centered on button
+      let leftPosition = buttonCenterX - tooltipWidth / 2;
+      let arrowOffsetPx = tooltipWidth / 2; // Arrow should be at center of tooltip
+
+      // Adjust if tooltip would go off-screen horizontally
+      const padding = 8;
+      if (leftPosition < padding) {
+        // Tooltip is constrained to left edge, arrow needs to move right
+        arrowOffsetPx = buttonCenterX - padding;
+        leftPosition = padding;
+      } else if (leftPosition + tooltipWidth > viewportWidth - padding) {
+        // Tooltip is constrained to right edge, arrow needs to move left
+        leftPosition = viewportWidth - tooltipWidth - padding;
+        arrowOffsetPx = buttonCenterX - leftPosition;
+      }
+
+      setDailyCompletionTooltipPosition({
+        top: buttonRect.top - 8, // Position above the button
+        left: leftPosition,
+        arrowOffsetPx: arrowOffsetPx
+      });
+      setShowDailyCompletionTooltip(true);
+    }
+  };
+
+  const handleDailyCompletionTooltipMouseLeave = () => {
+    setShowDailyCompletionTooltip(false);
   };
 
   const filteredStudents = useMemo(() => {
@@ -721,7 +767,13 @@ export default function StudentRoster() {
                       </div>
                       <ArrowUpDown size={14} />
                     </button>
-                    <button type="button" className="text-gray-400 hover:text-gray-600" data-state="closed" data-slot="tooltip-trigger">
+                    <button
+                      type="button"
+                      className="text-gray-400 hover:text-gray-600"
+                      ref={dailyCompletionTooltipRef}
+                      onMouseEnter={handleDailyCompletionTooltipMouseEnter}
+                      onMouseLeave={handleDailyCompletionTooltipMouseLeave}
+                    >
                       <Info size={14} />
                     </button>
                   </div>
@@ -749,6 +801,16 @@ export default function StudentRoster() {
           </table>
         </div>
       </div>
+
+      {/* Daily Completion Tooltip */}
+      <Tooltip
+        show={showDailyCompletionTooltip}
+        position={dailyCompletionTooltipPosition}
+        className="px-3 py-2 text-sm text-white bg-black rounded-lg shadow-lg pointer-events-none max-w-60"
+        arrowOffsetPx={dailyCompletionTooltipPosition.arrowOffsetPx}
+      >
+        Students grow most when they complete 3 lessons daily.
+      </Tooltip>
     </div>
   );
 }
