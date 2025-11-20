@@ -1,5 +1,18 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { ChevronDown, ArrowUpDown, GripVertical, Info, Check } from "lucide-react";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+  DragOverlay
+} from "@dnd-kit/core";
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, horizontalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import type { Student } from "../components/RosterStudentRow";
 import RosterStudentRow from "../components/RosterStudentRow";
 import RosterFilters, { type FilterState } from "../components/RosterFilters";
@@ -9,6 +22,78 @@ type SortField = "student" | "module" | "dailyCompletion" | "errorTrend";
 type SortOrder = "asc" | "desc";
 type StudentSortOption = "first_name_asc" | "first_name_desc" | "last_name_asc" | "last_name_desc";
 type NameFormat = "first_last" | "last_first";
+
+interface SortableHeaderProps {
+  column: {
+    id: string;
+    title: string;
+    subtitle?: string;
+    width: string;
+    sortField: SortField;
+    hasTooltip?: boolean;
+    xpadding?: string;
+  };
+  onSort: (field: SortField) => void;
+  onTooltipMouseEnter?: () => void;
+  onTooltipMouseLeave?: () => void;
+  tooltipRef?: React.RefObject<HTMLButtonElement | null>;
+}
+
+function SortableHeader({ column, onSort, onTooltipMouseEnter, onTooltipMouseLeave, tooltipRef }: SortableHeaderProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({ id: column.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition
+  };
+
+  // Dynamic classes based on drag state
+  const baseClasses = "text-left py-3 text-sm";
+  const paddingClass = column.xpadding || "px-6";
+
+  let dragStateClasses = "";
+  if (isDragging) {
+    // Hide the original item while dragging (DragOverlay will show the dragged item)
+    dragStateClasses = "opacity-40";
+  } else if (isOver) {
+    // The drop target should show it's ready to receive
+    dragStateClasses = "bg-blue-100 opacity-50 border-2 border-blue-300 border-dashed";
+  }
+
+  const className = `${baseClasses} ${paddingClass} ${dragStateClasses}`.trim();
+
+  return (
+    <th ref={setNodeRef} style={{ fontWeight: 600, width: column.width, ...style }} className={className}>
+      <div className="flex items-center gap-2">
+        <button className="cursor-move text-gray-400 hover:text-gray-600" {...attributes} {...listeners}>
+          <GripVertical size={16} />
+        </button>
+        <button className="flex items-center gap-1 hover:text-filter-blue" onClick={() => onSort(column.sortField)}>
+          <div className="flex flex-col items-start">
+            <span>{column.title}</span>
+            {column.subtitle && (
+              <span className="text-xs text-gray-500" style={{ fontWeight: 400 }}>
+                {column.subtitle}
+              </span>
+            )}
+          </div>
+          <ArrowUpDown size={14} />
+        </button>
+        {column.hasTooltip && (
+          <button
+            type="button"
+            className="text-gray-400 hover:text-gray-600"
+            ref={tooltipRef}
+            onMouseEnter={onTooltipMouseEnter}
+            onMouseLeave={onTooltipMouseLeave}
+          >
+            <Info size={14} />
+          </button>
+        )}
+      </div>
+    </th>
+  );
+}
 
 const studentData: Student[] = [
   {
@@ -428,6 +513,43 @@ export default function StudentRoster() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dailyCompletionTooltipRef = useRef<HTMLButtonElement>(null);
 
+  // Define column order state (excluding student column which is fixed)
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [columnOrder, setColumnOrder] = useState(["module", "dailyCompletion", "errorTrend"]);
+
+  // DnD Kit sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates
+    })
+  );
+
+  // Column configuration
+  const columns = {
+    module: {
+      id: "module",
+      title: "Module",
+      width: "200px",
+      sortField: "module" as SortField
+    },
+    dailyCompletion: {
+      id: "dailyCompletion",
+      title: "Daily Lesson Completion",
+      subtitle: "Average over five days",
+      width: "180px",
+      sortField: "dailyCompletion" as SortField,
+      hasTooltip: true,
+      xpadding: "px-3"
+    },
+    errorTrend: {
+      id: "errorTrend",
+      title: "Top Error Trend",
+      width: "200px",
+      sortField: "errorTrend" as SortField
+    }
+  };
+
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -530,6 +652,25 @@ export default function StudentRoster() {
 
   const handleDailyCompletionTooltipMouseLeave = () => {
     setShowDailyCompletionTooltip(false);
+  };
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(event.active.id as string);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id) {
+      setColumnOrder((items) => {
+        const oldIndex = items.indexOf(active.id as string);
+        const newIndex = items.indexOf(over?.id as string);
+
+        return arrayMove(items, oldIndex, newIndex);
+      });
+    }
+
+    setActiveId(null);
   };
 
   const filteredStudents = useMemo(() => {
@@ -669,136 +810,121 @@ export default function StudentRoster() {
 
       <div data-slot="card" className="bg-card text-card-foreground flex flex-col gap-6 border border-gray-300 rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-300">
-              <tr>
-                <th className="text-left px-6 py-3 text-sm relative" style={{ fontWeight: 600, width: "280px" }}>
-                  <div ref={dropdownRef}>
-                    <button className="flex items-center gap-1 hover:text-filter-blue" type="button" onClick={() => handleSort("student")}>
-                      Student
-                      <ArrowUpDown size={14} />
-                    </button>
-                    {isStudentDropdownOpen && (
-                      <div className="absolute font-normal top-full left-4 -mt-4 bg-white z-50 min-w-[8rem] overflow-x-hidden overflow-y-auto rounded-md border border-gray-200 p-1 shadow-md w-56">
-                        <div className="px-2 py-1.5 font-medium text-xs text-gray-500">Name Format</div>
-                        <div
-                          role="menuitem"
-                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
-                          tabIndex={-1}
-                          onClick={() => setNameFormat("first_last")}
-                        >
-                          <span>First Name Last Name</span>
-                          {nameFormat === "first_last" && <Check size={16} aria-hidden="true" />}
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b border-gray-300">
+                <tr>
+                  {/* Fixed Student Column */}
+                  <th className="text-left px-6 py-3 text-sm relative" style={{ fontWeight: 600, width: "280px" }}>
+                    <div ref={dropdownRef}>
+                      <button
+                        className="flex items-center gap-1 hover:text-filter-blue"
+                        type="button"
+                        onClick={() => handleSort("student")}
+                      >
+                        Student
+                        <ArrowUpDown size={14} />
+                      </button>
+                      {isStudentDropdownOpen && (
+                        <div className="absolute font-normal top-full left-4 -mt-4 bg-white z-50 min-w-[8rem] overflow-x-hidden overflow-y-auto rounded-md border border-gray-200 p-1 shadow-md w-56">
+                          <div className="px-2 py-1.5 font-medium text-xs text-gray-500">Name Format</div>
+                          <div
+                            role="menuitem"
+                            className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                            tabIndex={-1}
+                            onClick={() => setNameFormat("first_last")}
+                          >
+                            <span>First Name Last Name</span>
+                            {nameFormat === "first_last" && <Check size={16} aria-hidden="true" />}
+                          </div>
+                          <div
+                            role="menuitem"
+                            className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                            tabIndex={-1}
+                            onClick={() => setNameFormat("last_first")}
+                          >
+                            <span>Last Name, First Name</span>
+                            {nameFormat === "last_first" && <Check size={16} aria-hidden="true" />}
+                          </div>
+                          <div role="separator" aria-orientation="horizontal" className="-mx-1 my-1 h-px bg-gray-200"></div>
+                          <div className="px-2 py-1.5 font-medium text-xs text-gray-500">Sort By</div>
+                          <div
+                            role="menuitem"
+                            className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                            tabIndex={-1}
+                            onClick={() => handleStudentSort("first_name_asc")}
+                          >
+                            <span>First Name (A-Z)</span>
+                            {studentSortOption === "first_name_asc" && <Check size={16} aria-hidden="true" />}
+                          </div>
+                          <div
+                            role="menuitem"
+                            className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                            tabIndex={-1}
+                            onClick={() => handleStudentSort("first_name_desc")}
+                          >
+                            <span>First Name (Z-A)</span> {" "}
+                            {studentSortOption === "first_name_desc" && <Check size={16} aria-hidden="true" />}
+                          </div>
+                          <div
+                            role="menuitem"
+                            className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                            tabIndex={-1}
+                            onClick={() => handleStudentSort("last_name_asc")}
+                          >
+                            <span>Last Name (A-Z)</span>
+                            {studentSortOption === "last_name_asc" && <Check size={16} aria-hidden="true" />}
+                          </div>
+                          <div
+                            role="menuitem"
+                            className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                            tabIndex={-1}
+                            onClick={() => handleStudentSort("last_name_desc")}
+                          >
+                            <span>Last Name (Z-A)</span>
+                            {studentSortOption === "last_name_desc" && <Check size={16} aria-hidden="true" />}
+                          </div>
                         </div>
-                        <div
-                          role="menuitem"
-                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
-                          tabIndex={-1}
-                          onClick={() => setNameFormat("last_first")}
-                        >
-                          <span>Last Name, First Name</span>
-                          {nameFormat === "last_first" && <Check size={16} aria-hidden="true" />}
-                        </div>
-                        <div role="separator" aria-orientation="horizontal" className="-mx-1 my-1 h-px bg-gray-200"></div>
-                        <div className="px-2 py-1.5 font-medium text-xs text-gray-500">Sort By</div>
-                        <div
-                          role="menuitem"
-                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
-                          tabIndex={-1}
-                          onClick={() => handleStudentSort("first_name_asc")}
-                        >
-                          <span>First Name (A-Z)</span>
-                          {studentSortOption === "first_name_asc" && <Check size={16} aria-hidden="true" />}
-                        </div>
-                        <div
-                          role="menuitem"
-                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
-                          tabIndex={-1}
-                          onClick={() => handleStudentSort("first_name_desc")}
-                        >
-                          <span>First Name (Z-A)</span>  {studentSortOption === "first_name_desc" && <Check size={16} aria-hidden="true" />}
-                        </div>
-                        <div
-                          role="menuitem"
-                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
-                          tabIndex={-1}
-                          onClick={() => handleStudentSort("last_name_asc")}
-                        >
-                          <span>Last Name (A-Z)</span>
-                          {studentSortOption === "last_name_asc" && <Check size={16} aria-hidden="true" />}
-                        </div>
-                        <div
-                          role="menuitem"
-                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
-                          tabIndex={-1}
-                          onClick={() => handleStudentSort("last_name_desc")}
-                        >
-                          <span>Last Name (Z-A)</span>
-                          {studentSortOption === "last_name_desc" && <Check size={16} aria-hidden="true" />}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </th>
-                <th className="text-left py-3 text-sm px-6" style={{ fontWeight: 600, width: "200px" }}>
+                      )}
+                    </div>
+                  </th>
+
+                  {/* Draggable Columns */}
+                  <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
+                    {columnOrder.map((columnId) => (
+                      <SortableHeader
+                        key={columnId}
+                        column={columns[columnId as keyof typeof columns]}
+                        onSort={handleSort}
+                        onTooltipMouseEnter={columnId === "dailyCompletion" ? handleDailyCompletionTooltipMouseEnter : undefined}
+                        onTooltipMouseLeave={columnId === "dailyCompletion" ? handleDailyCompletionTooltipMouseLeave : undefined}
+                        tooltipRef={columnId === "dailyCompletion" ? dailyCompletionTooltipRef : undefined}
+                      />
+                    ))}
+                  </SortableContext>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredStudents.map((student) => (
+                  <RosterStudentRow key={student.id} student={student} nameFormat={nameFormat} columnOrder={columnOrder} />
+                ))}
+              </tbody>
+            </table>
+
+            <DragOverlay>
+              {activeId ? (
+                <div
+                  className="text-left py-3 text-sm px-6 bg-blue-200 opacity-75 border-2 border-blue-400 border-dashed rounded shadow-lg"
+                  style={{ fontWeight: 600, minWidth: columns[activeId as keyof typeof columns]?.width }}
+                >
                   <div className="flex items-center gap-2">
-                    <button className="cursor-move text-gray-400 hover:text-gray-600" draggable="true">
-                      <GripVertical size={16} />
-                    </button>
-                    <button className="flex items-center gap-1 hover:text-filter-blue" onClick={() => handleSort("module")}>
-                      <div className="flex flex-col items-start">
-                        <span>Module</span>
-                      </div>
-                      <ArrowUpDown size={14} />
-                    </button>
+                    <GripVertical size={16} className="text-gray-400" />
+                    <span>{columns[activeId as keyof typeof columns]?.title}</span>
                   </div>
-                </th>
-                <th className="text-left py-3 text-sm px-3" style={{ fontWeight: 600, width: "180px" }}>
-                  <div className="flex items-center gap-2">
-                    <button className="cursor-move text-gray-400 hover:text-gray-600" draggable="true">
-                      <GripVertical size={16} />
-                    </button>
-                    <button className="flex items-center gap-1 hover:text-filter-blue" onClick={() => handleSort("dailyCompletion")}>
-                      <div className="flex flex-col items-start">
-                        <span>Daily Lesson Completion</span>
-                        <span className="text-xs text-gray-500" style={{ fontWeight: 400 }}>
-                          Average over five days
-                        </span>
-                      </div>
-                      <ArrowUpDown size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      className="text-gray-400 hover:text-gray-600"
-                      ref={dailyCompletionTooltipRef}
-                      onMouseEnter={handleDailyCompletionTooltipMouseEnter}
-                      onMouseLeave={handleDailyCompletionTooltipMouseLeave}
-                    >
-                      <Info size={14} />
-                    </button>
-                  </div>
-                </th>
-                <th className="text-left py-3 text-sm px-6" style={{ fontWeight: 600, width: "200px" }}>
-                  <div className="flex items-center gap-2">
-                    <button className="cursor-move text-gray-400 hover:text-gray-600" draggable="true">
-                      <GripVertical size={16} />
-                    </button>
-                    <button className="flex items-center gap-1 hover:text-filter-blue" onClick={() => handleSort("errorTrend")}>
-                      <div className="flex flex-col items-start">
-                        <span>Top Error Trend</span>
-                      </div>
-                      <ArrowUpDown size={14} />
-                    </button>
-                  </div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredStudents.map((student) => (
-                <RosterStudentRow key={student.id} student={student} nameFormat={nameFormat} />
-              ))}
-            </tbody>
-          </table>
+                </div>
+              ) : null}
+            </DragOverlay>
+          </DndContext>
         </div>
       </div>
 

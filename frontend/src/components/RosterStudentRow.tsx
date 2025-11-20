@@ -42,9 +42,14 @@ const getCompletionScoreColor = (completion: { score: number; at_risk: boolean; 
 interface RosterStudentRowProps {
   student: Student;
   nameFormat: "first_last" | "last_first";
+  columnOrder?: string[];
 }
 
-export default function RosterStudentRow({ student, nameFormat }: RosterStudentRowProps) {
+export default function RosterStudentRow({
+  student,
+  nameFormat,
+  columnOrder = ["module", "dailyCompletion", "errorTrend"]
+}: RosterStudentRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showAddressTrendCta, setShowAddressTrendCta] = useState(false);
   const [ctaPosition, setCtaPosition] = useState({ top: 0, left: 0, isAbove: false });
@@ -240,6 +245,142 @@ export default function RosterStudentRow({ student, nameFormat }: RosterStudentR
     return null;
   };
 
+  const renderTopErrTrendCol = () => {
+    return (
+      <td
+        className="py-4 px-6 relative"
+        onMouseEnter={student.top_err_trend.is_top_trend ? handleMouseEnter : undefined}
+        onMouseLeave={student.top_err_trend.is_top_trend ? handleMouseLeave : undefined}
+      >
+        {student.top_err_trend.is_top_trend ? (
+          <div
+            ref={trendCellRef}
+            className="cursor-pointer"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            data-state="closed"
+            data-slot="popover-trigger"
+          >
+            <span className="text-sm capitalize" style={{ fontWeight: 700 }}>
+              {student.top_err_trend.text}
+            </span>
+            <div className="text-xs text-gray-500 mt-0.5 italic">Top Trend Across All Students</div>
+          </div>
+        ) : (
+          <div>
+            <span className="text-sm capitalize">{student.top_err_trend.text}</span>
+          </div>
+        )}
+        {showAddressTrendCta &&
+          student.top_err_trend.is_top_trend &&
+          createPortal(
+            <>
+              {/* Invisible hover bridge that connects cell to popover */}
+              <div
+                className="fixed z-40"
+                style={{
+                  top: `${ctaPosition.isAbove ? ctaPosition.top - 20 : ctaPosition.top - 20}px`,
+                  left: `${ctaPosition.left}px`,
+                  width: "320px",
+                  height: ctaPosition.isAbove ? "60px" : "40px",
+                  transform: ctaPosition.isAbove ? "translateY(-100%)" : "none"
+                }}
+                onMouseEnter={() => setShowAddressTrendCta(true)}
+                onMouseLeave={handleMouseLeave}
+              />
+              {/* Main popover content */}
+              <div
+                className="fixed z-50 w-80 shadow-lg"
+                style={{
+                  top: `${ctaPosition.top}px`,
+                  left: `${ctaPosition.left}px`,
+                  transform: ctaPosition.isAbove ? "translateY(-100%)" : "none"
+                }}
+                onMouseEnter={() => setShowAddressTrendCta(true)}
+                onMouseLeave={handleMouseLeave}
+              >
+                <AddressTrendCta
+                  trendErrId={"E002"}
+                  addressInstructions={
+                    <>
+                      Strengthen visual discrimination through <strong>contrasting confusables</strong> using Visual and Auditory Drill
+                    </>
+                  }
+                />
+              </div>
+            </>,
+            document.body
+          )}
+      </td>
+    );
+  };
+
+  // Function to render cell by column type
+  const renderCellByType = (columnId: string) => {
+    switch (columnId) {
+      case "module":
+        return renderModuleCell();
+      case "dailyCompletion":
+        return renderDailyCompletionCell();
+      case "errorTrend":
+        return renderTopErrTrendCol();
+      default:
+        return null;
+    }
+  };
+
+  const renderDailyCompletionCell = () => {
+    return (
+      <td className="py-4 px-2 text-center">
+        <div
+          className="flex items-center justify-center"
+          data-state="closed"
+          data-slot="tooltip-trigger"
+          onMouseEnter={handleCompletionMouseEnter}
+          onMouseLeave={handleCompletionMouseLeave}
+        >
+          <div
+            ref={completionTooltipRef}
+            className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer"
+            style={{ backgroundColor: getCompletionScoreColor(student.daily_lesson_completion) }}
+          >
+            <span className="text-white text-sm" style={{ fontWeight: 600 }}>
+              {student.daily_lesson_completion.score}
+            </span>
+          </div>
+        </div>
+      </td>
+    );
+  };
+
+  const renderModuleCell = () => {
+    return (
+      <td className="py-4 px-6">
+        <div
+          ref={moduleTooltipRef}
+          className="cursor-pointer"
+          data-state="closed"
+          data-slot="tooltip-trigger"
+          onMouseEnter={handleModuleMouseEnter}
+          onMouseLeave={handleModuleMouseLeave}
+        >
+          <div className="text-sm mb-1">
+            Module {student.module.module_number}: {student.module.name}
+          </div>
+          <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all"
+              style={{
+                width: `${student.module.progress_pct}%`,
+                backgroundColor: "rgb(0, 145, 218)"
+              }}
+            />
+          </div>
+        </div>
+      </td>
+    );
+  };
+
   return (
     <>
       <tr className="border-b border-gray-200 hover:bg-gray-50">
@@ -258,113 +399,9 @@ export default function RosterStudentRow({ student, nameFormat }: RosterStudentR
             </span>
           </div>
         </td>
-        <td className="py-4 px-6">
-          <div
-            ref={moduleTooltipRef}
-            className="cursor-pointer"
-            data-state="closed"
-            data-slot="tooltip-trigger"
-            onMouseEnter={handleModuleMouseEnter}
-            onMouseLeave={handleModuleMouseLeave}
-          >
-            <div className="text-sm mb-1">
-              Module {student.module.module_number}: {student.module.name}
-            </div>
-            <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all"
-                style={{
-                  width: `${student.module.progress_pct}%`,
-                  backgroundColor: "rgb(0, 145, 218)"
-                }}
-              />
-            </div>
-          </div>
-        </td>
-        <td className="py-4 px-2 text-center">
-          <div
-            className="flex items-center justify-center"
-            data-state="closed"
-            data-slot="tooltip-trigger"
-            onMouseEnter={handleCompletionMouseEnter}
-            onMouseLeave={handleCompletionMouseLeave}
-          >
-            <div
-              ref={completionTooltipRef}
-              className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer"
-              style={{ backgroundColor: getCompletionScoreColor(student.daily_lesson_completion) }}
-            >
-              <span className="text-white text-sm" style={{ fontWeight: 600 }}>
-                {student.daily_lesson_completion.score}
-              </span>
-            </div>
-          </div>
-        </td>
-        <td
-          className="py-4 px-6 relative"
-          onMouseEnter={student.top_err_trend.is_top_trend ? handleMouseEnter : undefined}
-          onMouseLeave={student.top_err_trend.is_top_trend ? handleMouseLeave : undefined}
-        >
-          {student.top_err_trend.is_top_trend ? (
-            <div
-              ref={trendCellRef}
-              className="cursor-pointer"
-              aria-haspopup="dialog"
-              aria-expanded="false"
-              data-state="closed"
-              data-slot="popover-trigger"
-            >
-              <span className="text-sm capitalize" style={{ fontWeight: 700 }}>
-                {student.top_err_trend.text}
-              </span>
-              <div className="text-xs text-gray-500 mt-0.5 italic">Top Trend Across All Students</div>
-            </div>
-          ) : (
-            <div>
-              <span className="text-sm capitalize">{student.top_err_trend.text}</span>
-            </div>
-          )}
-          {showAddressTrendCta &&
-            student.top_err_trend.is_top_trend &&
-            createPortal(
-              <>
-                {/* Invisible hover bridge that connects cell to popover */}
-                <div
-                  className="fixed z-40"
-                  style={{
-                    top: `${ctaPosition.isAbove ? ctaPosition.top - 20 : ctaPosition.top - 20}px`,
-                    left: `${ctaPosition.left}px`,
-                    width: "320px",
-                    height: ctaPosition.isAbove ? "60px" : "40px",
-                    transform: ctaPosition.isAbove ? "translateY(-100%)" : "none"
-                  }}
-                  onMouseEnter={() => setShowAddressTrendCta(true)}
-                  onMouseLeave={handleMouseLeave}
-                />
-                {/* Main popover content */}
-                <div
-                  className="fixed z-50 w-80 shadow-lg"
-                  style={{
-                    top: `${ctaPosition.top}px`,
-                    left: `${ctaPosition.left}px`,
-                    transform: ctaPosition.isAbove ? "translateY(-100%)" : "none"
-                  }}
-                  onMouseEnter={() => setShowAddressTrendCta(true)}
-                  onMouseLeave={handleMouseLeave}
-                >
-                  <AddressTrendCta
-                    trendErrId={"E002"}
-                    addressInstructions={
-                      <>
-                        Strengthen visual discrimination through <strong>contrasting confusables</strong> using Visual and Auditory Drill
-                      </>
-                    }
-                  />
-                </div>
-              </>,
-              document.body
-            )}
-        </td>
+
+        {/* Dynamic columns based on columnOrder */}
+        {columnOrder.map((columnId) => renderCellByType(columnId))}
       </tr>
 
       {/* Module Tooltip */}
@@ -388,7 +425,7 @@ export default function RosterStudentRow({ student, nameFormat }: RosterStudentR
 
       {isExpanded && (
         <tr className="bg-blue-50 border-b border-gray-200">
-          <td colSpan={4} className="px-6 py-4">
+          <td colSpan={columnOrder.length + 1} className="px-6 py-4">
             <div className="grid grid-cols-4 gap-6 ml-8">
               <div>
                 <div className="text-xs text-gray-600 mb-1" style={{ fontWeight: 600 }}>
