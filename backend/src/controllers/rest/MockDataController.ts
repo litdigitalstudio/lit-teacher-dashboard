@@ -33,7 +33,6 @@ export class MockDataController {
     try {
       await this.ingestClassRollups();
       await this.ingestStudentRollups();
-      await this.ingestInstructionalRulesMap();
       await this.ingestErrorTypeRef();
       await this.ingestErrorTypeCauseRef();
       await this.ingestPhonemeErrorsRollup();
