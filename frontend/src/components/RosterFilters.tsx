@@ -145,13 +145,15 @@ export default function RosterFilters({ students, filters, onFilterChange, onCle
         </select>
       </div>
       <div className="w-full mt-4">
-        <button
-          onClick={onClearFilters}
-          className="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded transition-colors"
-          type="button"
-        >
-          Clear All Filters
-        </button>
+        {Object.keys(filters).some((key) => filters[key as keyof FilterState]) && (
+          <button
+            onClick={onClearFilters}
+            className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 shrink-0 outline-none border-gray-200 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive border bg-background text-foreground hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 h-8 rounded-md gap-1.5 px-3"
+            type="button"
+          >
+            Clear Filters
+          </button>
+        )}
       </div>
     </div>
   );
