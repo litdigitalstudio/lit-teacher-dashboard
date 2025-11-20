@@ -1,8 +1,13 @@
-import { useState, useMemo } from "react";
-import { ChevronDown, ArrowUpDown, GripVertical, Info } from "lucide-react";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { ChevronDown, ArrowUpDown, GripVertical, Info, Check } from "lucide-react";
 import type { Student } from "../components/RosterStudentRow";
 import RosterStudentRow from "../components/RosterStudentRow";
 import RosterFilters, { type FilterState } from "../components/RosterFilters";
+
+type SortField = "student" | "module" | "dailyCompletion" | "errorTrend";
+type SortOrder = "asc" | "desc";
+type StudentSortOption = "first_name_asc" | "first_name_desc" | "last_name_asc" | "last_name_desc";
+type NameFormat = "first_last" | "last_first";
 
 const studentData: Student[] = [
   {
@@ -408,6 +413,29 @@ export default function StudentRoster() {
     mllStatus: "",
     exceptionalLearnerStatus: ""
   });
+  const [sortField, setSortField] = useState<SortField | null>(null);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
+  const [studentSortOption, setStudentSortOption] = useState<StudentSortOption | null>(null);
+  const [nameFormat, setNameFormat] = useState<NameFormat>("first_last");
+  const [isStudentDropdownOpen, setIsStudentDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsStudentDropdownOpen(false);
+      }
+    };
+
+    if (isStudentDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isStudentDropdownOpen]);
 
   const toggleFilters = () => {
     setFiltersExpanded(!filtersExpanded);
@@ -432,8 +460,34 @@ export default function StudentRoster() {
     });
   };
 
+  const handleSort = (field: SortField) => {
+    if (field === "student") {
+      // For student field, open dropdown instead of direct sorting
+      setIsStudentDropdownOpen(!isStudentDropdownOpen);
+      return;
+    }
+
+    if (sortField === field) {
+      // If clicking the same field, toggle between asc/desc
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    } else {
+      // If clicking a new field, set it as the sort field and default to asc
+      setSortField(field);
+      setSortOrder("asc");
+    }
+    // Clear student sort when sorting by other fields
+    setStudentSortOption(null);
+  };
+
+  const handleStudentSort = (option: StudentSortOption) => {
+    setStudentSortOption(option);
+    setSortField("student");
+    // Clear other sorting when using student dropdown
+    setIsStudentDropdownOpen(false);
+  };
+
   const filteredStudents = useMemo(() => {
-    return studentData.filter((student) => {
+    let filtered = studentData.filter((student) => {
       // Module filter
       if (filters.module && student.module.module_number.toString() !== filters.module) {
         return false;
@@ -471,7 +525,70 @@ export default function StudentRoster() {
 
       return true;
     });
-  }, [filters]);
+
+    // Apply sorting
+    if (sortField === "student" && studentSortOption) {
+      // Handle specific student sorting options
+      filtered = filtered.sort((a, b) => {
+        let aValue: string;
+        let bValue: string;
+
+        switch (studentSortOption) {
+          case "first_name_asc":
+            aValue = a.first_name.toLowerCase();
+            bValue = b.first_name.toLowerCase();
+            return aValue.localeCompare(bValue);
+          case "first_name_desc":
+            aValue = a.first_name.toLowerCase();
+            bValue = b.first_name.toLowerCase();
+            return bValue.localeCompare(aValue);
+          case "last_name_asc":
+            aValue = a.last_name.toLowerCase();
+            bValue = b.last_name.toLowerCase();
+            return aValue.localeCompare(bValue);
+          case "last_name_desc":
+            aValue = a.last_name.toLowerCase();
+            bValue = b.last_name.toLowerCase();
+            return bValue.localeCompare(aValue);
+          default:
+            return 0;
+        }
+      });
+    } else if (sortField && sortField !== "student") {
+      // Handle other field sorting
+      filtered = filtered.sort((a, b) => {
+        let aValue: string | number;
+        let bValue: string | number;
+
+        switch (sortField) {
+          case "module":
+            aValue = a.module.module_number;
+            bValue = b.module.module_number;
+            break;
+          case "dailyCompletion":
+            aValue = a.daily_lesson_completion.score;
+            bValue = b.daily_lesson_completion.score;
+            break;
+          case "errorTrend":
+            aValue = a.top_err_trend.text.toLowerCase();
+            bValue = b.top_err_trend.text.toLowerCase();
+            break;
+          default:
+            return 0;
+        }
+
+        if (typeof aValue === "string" && typeof bValue === "string") {
+          const comparison = aValue.localeCompare(bValue);
+          return sortOrder === "asc" ? comparison : -comparison;
+        } else {
+          const comparison = (aValue as number) - (bValue as number);
+          return sortOrder === "asc" ? comparison : -comparison;
+        }
+      });
+    }
+
+    return filtered;
+  }, [filters, sortField, sortOrder, studentSortOption]);
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-6 pt-24">
@@ -509,27 +626,80 @@ export default function StudentRoster() {
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-300">
               <tr>
-                <th className="text-left px-6 py-3 text-sm" style={{ fontWeight: 600, width: "280px" }}>
-                  <button
-                    className="flex items-center gap-1"
-                    type="button"
-                    id="radix-:r1c:"
-                    aria-haspopup="menu"
-                    aria-expanded="false"
-                    data-state="closed"
-                    data-slot="dropdown-menu-trigger"
-                    style={{ color: "inherit" }}
-                  >
-                    Student
-                    <ArrowUpDown size={14} />
-                  </button>
+                <th className="text-left px-6 py-3 text-sm relative" style={{ fontWeight: 600, width: "280px" }}>
+                  <div ref={dropdownRef}>
+                    <button className="flex items-center gap-1 hover:text-filter-blue" type="button" onClick={() => handleSort("student")}>
+                      Student
+                      <ArrowUpDown size={14} />
+                    </button>
+                    {isStudentDropdownOpen && (
+                      <div className="absolute font-normal top-full left-4 -mt-4 bg-white z-50 min-w-[8rem] overflow-x-hidden overflow-y-auto rounded-md border border-gray-200 p-1 shadow-md w-56">
+                        <div className="px-2 py-1.5 font-medium text-xs text-gray-500">Name Format</div>
+                        <div
+                          role="menuitem"
+                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                          tabIndex={-1}
+                          onClick={() => setNameFormat("first_last")}
+                        >
+                          <span>First Name Last Name</span>
+                          {nameFormat === "first_last" && <Check size={16} aria-hidden="true" />}
+                        </div>
+                        <div
+                          role="menuitem"
+                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                          tabIndex={-1}
+                          onClick={() => setNameFormat("last_first")}
+                        >
+                          <span>Last Name, First Name</span>
+                          {nameFormat === "last_first" && <Check size={16} aria-hidden="true" />}
+                        </div>
+                        <div role="separator" aria-orientation="horizontal" className="-mx-1 my-1 h-px bg-gray-200"></div>
+                        <div className="px-2 py-1.5 font-medium text-xs text-gray-500">Sort By</div>
+                        <div
+                          role="menuitem"
+                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                          tabIndex={-1}
+                          onClick={() => handleStudentSort("first_name_asc")}
+                        >
+                          <span>First Name (A-Z)</span>
+                          {studentSortOption === "first_name_asc" && <Check size={16} aria-hidden="true" />}
+                        </div>
+                        <div
+                          role="menuitem"
+                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                          tabIndex={-1}
+                          onClick={() => handleStudentSort("first_name_desc")}
+                        >
+                          <span>First Name (Z-A)</span>  {studentSortOption === "first_name_desc" && <Check size={16} aria-hidden="true" />}
+                        </div>
+                        <div
+                          role="menuitem"
+                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                          tabIndex={-1}
+                          onClick={() => handleStudentSort("last_name_asc")}
+                        >
+                          <span>Last Name (A-Z)</span>
+                          {studentSortOption === "last_name_asc" && <Check size={16} aria-hidden="true" />}
+                        </div>
+                        <div
+                          role="menuitem"
+                          className="focus:bg-accent focus:text-accent-foreground relative cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none flex items-center justify-between hover:bg-gray-100"
+                          tabIndex={-1}
+                          onClick={() => handleStudentSort("last_name_desc")}
+                        >
+                          <span>Last Name (Z-A)</span>
+                          {studentSortOption === "last_name_desc" && <Check size={16} aria-hidden="true" />}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </th>
                 <th className="text-left py-3 text-sm px-6" style={{ fontWeight: 600, width: "200px" }}>
                   <div className="flex items-center gap-2">
                     <button className="cursor-move text-gray-400 hover:text-gray-600" draggable="true">
                       <GripVertical size={16} />
                     </button>
-                    <button className="flex items-center gap-1" style={{ color: "inherit" }}>
+                    <button className="flex items-center gap-1 hover:text-filter-blue" onClick={() => handleSort("module")}>
                       <div className="flex flex-col items-start">
                         <span>Module</span>
                       </div>
@@ -542,7 +712,7 @@ export default function StudentRoster() {
                     <button className="cursor-move text-gray-400 hover:text-gray-600" draggable="true">
                       <GripVertical size={16} />
                     </button>
-                    <button className="flex items-center gap-1" style={{ color: "inherit" }}>
+                    <button className="flex items-center gap-1 hover:text-filter-blue" onClick={() => handleSort("dailyCompletion")}>
                       <div className="flex flex-col items-start">
                         <span>Daily Lesson Completion</span>
                         <span className="text-xs text-gray-500" style={{ fontWeight: 400 }}>
@@ -561,7 +731,7 @@ export default function StudentRoster() {
                     <button className="cursor-move text-gray-400 hover:text-gray-600" draggable="true">
                       <GripVertical size={16} />
                     </button>
-                    <button className="flex items-center gap-1" style={{ color: "inherit" }}>
+                    <button className="flex items-center gap-1 hover:text-filter-blue" onClick={() => handleSort("errorTrend")}>
                       <div className="flex flex-col items-start">
                         <span>Top Error Trend</span>
                       </div>
@@ -573,7 +743,7 @@ export default function StudentRoster() {
             </thead>
             <tbody>
               {filteredStudents.map((student) => (
-                <RosterStudentRow key={student.id} student={student} nameFormat="first_last" />
+                <RosterStudentRow key={student.id} student={student} nameFormat={nameFormat} />
               ))}
             </tbody>
           </table>
