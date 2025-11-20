@@ -2,6 +2,8 @@ import { useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { ChevronRight } from "lucide-react";
 import AddressTrendCta from "./AddressTrendCta";
+import Tooltip from "./Tooltip";
+import { getPronouns } from "../utils";
 
 export interface Student {
   id: string;
@@ -46,7 +48,18 @@ export default function RosterStudentRow({ student, nameFormat }: RosterStudentR
   const [isExpanded, setIsExpanded] = useState(false);
   const [showAddressTrendCta, setShowAddressTrendCta] = useState(false);
   const [ctaPosition, setCtaPosition] = useState({ top: 0, left: 0, isAbove: false });
+  const [showModuleTooltip, setShowModuleTooltip] = useState(false);
+  const [moduleTooltipPosition, setModuleTooltipPosition] = useState({ top: 0, left: 0 });
+  const [showCompletionTooltip, setShowCompletionTooltip] = useState(false);
+  const [completionTooltipPosition, setCompletionTooltipPosition] = useState({
+    top: 0,
+    left: 0,
+    arrowOffsetPx: undefined as number | undefined,
+    arrowDirection: "down" as "up" | "down"
+  });
   const trendCellRef = useRef<HTMLDivElement>(null);
+  const moduleTooltipRef = useRef<HTMLDivElement>(null);
+  const completionTooltipRef = useRef<HTMLDivElement>(null);
 
   const toggleExpanded = () => {
     setIsExpanded(!isExpanded);
@@ -91,6 +104,142 @@ export default function RosterStudentRow({ student, nameFormat }: RosterStudentR
     setShowAddressTrendCta(false);
   };
 
+  const handleModuleMouseEnter = () => {
+    if (moduleTooltipRef.current) {
+      const cellRect = moduleTooltipRef.current.getBoundingClientRect();
+      const tooltipWidth = 120; // Approximate width for "Lesson XX/YY"
+      const viewportWidth = window.innerWidth;
+      const spaceRight = viewportWidth - cellRect.left;
+
+      // Adjust horizontal position if it would go off-screen
+      let leftPosition = cellRect.left + cellRect.width / 2 - tooltipWidth / 2;
+      if (spaceRight < tooltipWidth) {
+        leftPosition = Math.max(8, viewportWidth - tooltipWidth - 8);
+      } else if (leftPosition < 8) {
+        leftPosition = 8;
+      }
+
+      setModuleTooltipPosition({
+        top: cellRect.top - 8, // Position above the cell
+        left: leftPosition
+      });
+      setShowModuleTooltip(true);
+    }
+  };
+
+  const handleModuleMouseLeave = () => {
+    setShowModuleTooltip(false);
+  };
+
+  const handleCompletionMouseEnter = () => {
+    if (completionTooltipRef.current) {
+      const circleRect = completionTooltipRef.current.getBoundingClientRect();
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+
+      // Calculate the circle's center position (ref is now directly on the circle)
+      const circleCenterX = circleRect.left + circleRect.width / 2;
+
+      // Determine if tooltip should appear above or below
+      const tooltipHeight = 120; // Approximate height for tooltip content
+      const spaceAbove = circleRect.top;
+      const spaceBelow = viewportHeight - circleRect.bottom;
+      const shouldFlip = spaceAbove < tooltipHeight + 16 && spaceBelow > spaceAbove;
+
+      // Position tooltip to the left of circle center, calculate where arrow should point
+      const tooltipWidth = 400; // Approximate width
+      let leftPosition = circleCenterX - tooltipWidth / 2;
+      let arrowOffsetPx = tooltipWidth / 2; // Arrow should be at center of tooltip
+
+      // Adjust if tooltip would go off-screen horizontally
+      const padding = 8;
+      if (leftPosition < padding) {
+        // Tooltip is constrained to left edge, arrow needs to move right
+        arrowOffsetPx = circleCenterX - padding;
+        leftPosition = padding;
+      } else if (leftPosition + tooltipWidth > viewportWidth - padding) {
+        // Tooltip is constrained to right edge, arrow needs to move left
+        leftPosition = viewportWidth - tooltipWidth - padding;
+        arrowOffsetPx = circleCenterX - leftPosition;
+      }
+
+      // Calculate vertical position based on orientation
+      const topPosition = shouldFlip
+        ? circleRect.bottom + 8 // Position below the circle
+        : circleRect.top - 8; // Position above the circle
+
+      setCompletionTooltipPosition({
+        top: topPosition,
+        left: leftPosition,
+        arrowOffsetPx: arrowOffsetPx,
+        arrowDirection: shouldFlip ? "up" : "down"
+      });
+      setShowCompletionTooltip(true);
+    }
+  };
+
+  const handleCompletionMouseLeave = () => {
+    setShowCompletionTooltip(false);
+  };
+
+  const getCompletionTooltipContent = () => {
+    const firstName = student.first_name;
+    const pronouns = getPronouns(student.gender);
+
+    if (student.daily_lesson_completion.at_risk) {
+      return (
+        <div className="max-w-sm">
+          <div className="font-semibold mb-2 text-lg" style={{ color: "rgb(255, 183, 77)" }}>
+            At Risk
+          </div>
+          <div className="mb-3">
+            Because {firstName} has not been completing three lessons daily, {pronouns.subjective}{" "}
+            {pronouns.subjective === "they" ? "are" : "is"} at risk of falling behind and may not complete enough lessons to meet grade
+            level standards by the end of the year.
+          </div>
+          <div>
+            Allocate 15 minutes for {firstName} to use Bloom every school day, and monitor {pronouns.possessive} use to ensure{" "}
+            {pronouns.subjective} {pronouns.subjective === "they" ? "are" : "is"} completing three lessons each day.
+          </div>
+        </div>
+      );
+    }
+
+    if (student.daily_lesson_completion.off_track) {
+      return (
+        <div className="max-w-sm">
+          <div className="font-semibold mb-2 text-lg" style={{ color: "rgb(239, 83, 80)" }}>
+            Off Track
+          </div>
+          <div className="mb-3">
+            Because {firstName} has not been completing three lessons daily, {pronouns.subjective}{" "}
+            {pronouns.subjective === "they" ? "are" : "is"} not on track to complete enough lessons to meet grade level standards by the end
+            of the year.
+          </div>
+          <div>
+            Allocate 15 minutes for {firstName} to use Bloom every school day, and actively monitor {pronouns.possessive} use to ensure{" "}
+            {pronouns.subjective} {pronouns.subjective === "they" ? "are" : "is"} completing three lessons each day.
+          </div>
+        </div>
+      );
+    }
+
+    if (student.daily_lesson_completion.on_track) {
+      return (
+        <div className="max-w-sm">
+          <div className="font-semibold mb-2 text-lg" style={{ color: "rgb(0, 184, 148)" }}>
+            On Track
+          </div>
+          <div>
+            {firstName} is completing lessons at a pace that will allow {pronouns.objective} to meet or exceed grade level standards!
+          </div>
+        </div>
+      );
+    }
+
+    return null;
+  };
+
   return (
     <>
       <tr className="border-b border-gray-200 hover:bg-gray-50">
@@ -110,7 +259,14 @@ export default function RosterStudentRow({ student, nameFormat }: RosterStudentR
           </div>
         </td>
         <td className="py-4 px-6">
-          <div className="cursor-pointer" data-state="closed" data-slot="tooltip-trigger">
+          <div
+            ref={moduleTooltipRef}
+            className="cursor-pointer"
+            data-state="closed"
+            data-slot="tooltip-trigger"
+            onMouseEnter={handleModuleMouseEnter}
+            onMouseLeave={handleModuleMouseLeave}
+          >
             <div className="text-sm mb-1">
               Module {student.module.module_number}: {student.module.name}
             </div>
@@ -126,8 +282,15 @@ export default function RosterStudentRow({ student, nameFormat }: RosterStudentR
           </div>
         </td>
         <td className="py-4 px-2 text-center">
-          <div className="flex items-center justify-center" data-state="closed" data-slot="tooltip-trigger">
+          <div
+            className="flex items-center justify-center"
+            data-state="closed"
+            data-slot="tooltip-trigger"
+            onMouseEnter={handleCompletionMouseEnter}
+            onMouseLeave={handleCompletionMouseLeave}
+          >
             <div
+              ref={completionTooltipRef}
               className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer"
               style={{ backgroundColor: getCompletionScoreColor(student.daily_lesson_completion) }}
             >
@@ -203,6 +366,25 @@ export default function RosterStudentRow({ student, nameFormat }: RosterStudentR
             )}
         </td>
       </tr>
+
+      {/* Module Tooltip */}
+      <Tooltip
+        show={showModuleTooltip && Boolean(student.module.lesson_no && student.module.total_lesson)}
+        position={moduleTooltipPosition}
+      >
+        Lesson {student.module.lesson_no}/{student.module.total_lesson}
+      </Tooltip>
+
+      {/* Completion Tooltip */}
+      <Tooltip
+        show={showCompletionTooltip}
+        position={completionTooltipPosition}
+        className="px-4 py-3 text-sm text-white bg-black rounded-lg shadow-lg pointer-events-none max-w-md"
+        arrowOffsetPx={completionTooltipPosition.arrowOffsetPx}
+        arrowDirection={completionTooltipPosition.arrowDirection}
+      >
+        {getCompletionTooltipContent()}
+      </Tooltip>
 
       {isExpanded && (
         <tr className="bg-blue-50 border-b border-gray-200">

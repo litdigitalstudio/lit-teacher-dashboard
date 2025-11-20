@@ -1,3 +1,21 @@
+// Function to get appropriate pronouns based on gender
+export const getPronouns = (gender?: string) => {
+  if (!gender) {
+    return { subjective: "they", objective: "them", possessive: "their" };
+  }
+
+  const lowerGender = gender.toLowerCase();
+
+  if (lowerGender === "male") {
+    return { subjective: "he", objective: "him", possessive: "his" };
+  } else if (lowerGender === "female") {
+    return { subjective: "she", objective: "her", possessive: "her" };
+  }
+
+  // Default to gender-neutral pronouns for any other values
+  return { subjective: "they", objective: "them", possessive: "their" };
+};
+
 // Function to render heading with emphasis
 export const renderHeadingWithEmphasis = (text: string, emphasis: string) => {
   if (!text || !emphasis) {
