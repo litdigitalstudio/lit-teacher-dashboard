@@ -1,14 +1,24 @@
 import type { Student } from "./RosterStudentRow";
 
-interface RosterFiltersProps {
-  students: Student[];
+export interface FilterState {
+  module: string;
+  dailyCompletion: string;
+  errorTrend: string;
+  gender: string;
+  ethnicity: string;
+  mllStatus: string;
+  exceptionalLearnerStatus: string;
 }
 
-export default function RosterFilters({ students }: RosterFiltersProps) {
+interface RosterFiltersProps {
+  students: Student[];
+  filters: FilterState;
+  onFilterChange: (filterType: keyof FilterState, value: string) => void;
+  onClearFilters: () => void;
+}
+
+export default function RosterFilters({ students, filters, onFilterChange, onClearFilters }: RosterFiltersProps) {
   const uniqueModules = Array.from(new Set(students.map((student) => student.module.module_number))).sort((a, b) => a - b);
-  const uniqueDailyCompletions = Array.from(new Set(students.map((student) => student.daily_lesson_completion.score))).sort(
-    (a, b) => a - b
-  );
   const uniqueErrorTrends = Array.from(new Set(students.map((student) => student.top_err_trend.text)));
 
   return (
@@ -22,10 +32,14 @@ export default function RosterFilters({ students }: RosterFiltersProps) {
         <label className="text-sm mr-2" style={{ fontWeight: 600 }}>
           Module
         </label>
-        <select className="border border-gray-300 rounded px-3 py-1 text-sm">
+        <select
+          className="border border-gray-300 rounded px-3 py-1 text-sm"
+          value={filters.module}
+          onChange={(e) => onFilterChange("module", e.target.value)}
+        >
           <option value="">All</option>
           {uniqueModules.map((module) => (
-            <option key={module} value={module}>
+            <option key={module} value={module.toString()}>
               Module {module}
             </option>
           ))}
@@ -35,10 +49,14 @@ export default function RosterFilters({ students }: RosterFiltersProps) {
         <label className="text-sm mr-2" style={{ fontWeight: 600 }}>
           Daily Lesson Completion
         </label>
-        <select className="border border-gray-300 rounded px-3 py-1 text-sm">
+        <select
+          className="border border-gray-300 rounded px-3 py-1 text-sm"
+          value={filters.dailyCompletion}
+          onChange={(e) => onFilterChange("dailyCompletion", e.target.value)}
+        >
           <option value="">All</option>
-          {uniqueDailyCompletions.map((completion) => (
-            <option key={completion} value={completion}>
+          {[1, 2, 3].map((completion) => (
+            <option key={completion} value={completion.toString()}>
               {completion} lesson{completion > 1 ? "s" : ""}
             </option>
           ))}
@@ -48,7 +66,11 @@ export default function RosterFilters({ students }: RosterFiltersProps) {
         <label className="text-sm mr-2" style={{ fontWeight: 600 }}>
           Top Error Trend
         </label>
-        <select className="border border-gray-300 rounded px-3 py-1 text-sm">
+        <select
+          className="border border-gray-300 rounded px-3 py-1 text-sm"
+          value={filters.errorTrend}
+          onChange={(e) => onFilterChange("errorTrend", e.target.value)}
+        >
           <option value="">All</option>
           {uniqueErrorTrends.map((trend) => (
             <option key={trend} value={trend}>
@@ -66,7 +88,11 @@ export default function RosterFilters({ students }: RosterFiltersProps) {
         <label className="text-sm mr-2" style={{ fontWeight: 600 }}>
           Gender
         </label>
-        <select className="border border-gray-300 rounded px-3 py-1 text-sm">
+        <select
+          className="border border-gray-300 rounded px-3 py-1 text-sm"
+          value={filters.gender}
+          onChange={(e) => onFilterChange("gender", e.target.value)}
+        >
           <option value="">All</option>
           <option value="Male">Male</option>
           <option value="Female">Female</option>
@@ -76,7 +102,11 @@ export default function RosterFilters({ students }: RosterFiltersProps) {
         <label className="text-sm mr-2" style={{ fontWeight: 600 }}>
           Ethnicity
         </label>
-        <select className="border border-gray-300 rounded px-3 py-1 text-sm">
+        <select
+          className="border border-gray-300 rounded px-3 py-1 text-sm"
+          value={filters.ethnicity}
+          onChange={(e) => onFilterChange("ethnicity", e.target.value)}
+        >
           <option value="">All</option>
           <option value="Hispanic/Latino">Hispanic/Latino</option>
           <option value="Asian">Asian</option>
@@ -88,7 +118,11 @@ export default function RosterFilters({ students }: RosterFiltersProps) {
         <label className="text-sm mr-2" style={{ fontWeight: 600 }}>
           MLL Status
         </label>
-        <select className="border border-gray-300 rounded px-3 py-1 text-sm">
+        <select
+          className="border border-gray-300 rounded px-3 py-1 text-sm"
+          value={filters.mllStatus}
+          onChange={(e) => onFilterChange("mllStatus", e.target.value)}
+        >
           <option value="">All</option>
           <option value="Yes">Yes</option>
           <option value="No">No</option>
@@ -98,7 +132,11 @@ export default function RosterFilters({ students }: RosterFiltersProps) {
         <label className="text-sm mr-2" style={{ fontWeight: 600 }}>
           Exceptional Learner Status
         </label>
-        <select className="border border-gray-300 rounded px-3 py-1 text-sm">
+        <select
+          className="border border-gray-300 rounded px-3 py-1 text-sm"
+          value={filters.exceptionalLearnerStatus}
+          onChange={(e) => onFilterChange("exceptionalLearnerStatus", e.target.value)}
+        >
           <option value="">All</option>
           <option value="No">No</option>
           <option value="Gifted">Gifted</option>
@@ -106,7 +144,15 @@ export default function RosterFilters({ students }: RosterFiltersProps) {
           <option value="IEP">IEP</option>
         </select>
       </div>
-      <div className="w-full mt-4"></div>
+      <div className="w-full mt-4">
+        <button
+          onClick={onClearFilters}
+          className="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded transition-colors"
+          type="button"
+        >
+          Clear All Filters
+        </button>
+      </div>
     </div>
   );
 }

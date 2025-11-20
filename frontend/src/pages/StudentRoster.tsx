@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ChevronDown, ArrowUpDown, GripVertical, Info } from "lucide-react";
 import type { Student } from "../components/RosterStudentRow";
 import RosterStudentRow from "../components/RosterStudentRow";
-import RosterFilters from "../components/RosterFilters";
+import RosterFilters, { type FilterState } from "../components/RosterFilters";
 
 const studentData: Student[] = [
   {
@@ -399,10 +399,79 @@ const studentData: Student[] = [
 
 export default function StudentRoster() {
   const [filtersExpanded, setFiltersExpanded] = useState(true);
+  const [filters, setFilters] = useState<FilterState>({
+    module: "",
+    dailyCompletion: "",
+    errorTrend: "",
+    gender: "",
+    ethnicity: "",
+    mllStatus: "",
+    exceptionalLearnerStatus: ""
+  });
 
   const toggleFilters = () => {
     setFiltersExpanded(!filtersExpanded);
   };
+
+  const handleFilterChange = (filterType: keyof FilterState, value: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      [filterType]: value
+    }));
+  };
+
+  const handleClearFilters = () => {
+    setFilters({
+      module: "",
+      dailyCompletion: "",
+      errorTrend: "",
+      gender: "",
+      ethnicity: "",
+      mllStatus: "",
+      exceptionalLearnerStatus: ""
+    });
+  };
+
+  const filteredStudents = useMemo(() => {
+    return studentData.filter((student) => {
+      // Module filter
+      if (filters.module && student.module.module_number.toString() !== filters.module) {
+        return false;
+      }
+
+      // Daily completion filter
+      if (filters.dailyCompletion && Math.floor(student.daily_lesson_completion.score).toString() !== filters.dailyCompletion) {
+        return false;
+      }
+
+      // Error trend filter
+      if (filters.errorTrend && student.top_err_trend.text !== filters.errorTrend) {
+        return false;
+      }
+
+      // Gender filter
+      if (filters.gender && student.gender !== filters.gender) {
+        return false;
+      }
+
+      // Ethnicity filter
+      if (filters.ethnicity && student.ethnicity !== filters.ethnicity) {
+        return false;
+      }
+
+      // MLL Status filter
+      if (filters.mllStatus && student.mll_status !== filters.mllStatus) {
+        return false;
+      }
+
+      // Exceptional Learner Status filter
+      if (filters.exceptionalLearnerStatus && student.exceptional_learner_status !== filters.exceptionalLearnerStatus) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [filters]);
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-6 pt-24">
@@ -410,7 +479,7 @@ export default function StudentRoster() {
         <h1 className="mb-2" style={{ fontSize: "28px", fontWeight: 700 }}>
           Student Roster
         </h1>
-        <p className="text-gray-600">30 students</p>
+        <p className="text-gray-600">{studentData.length} students</p>
       </div>
 
       <div
@@ -418,12 +487,19 @@ export default function StudentRoster() {
         className="bg-card text-card-foreground flex flex-col gap-6 rounded-xl mb-6 border border-gray-300 overflow-hidden"
       >
         <button className="w-full px-4 py-3 flex items-center justify-between hover:bg-gray-50" onClick={toggleFilters}>
-          <h2 style={{ fontSize: "18px", fontWeight: 600 }}>Filters</h2>
+          <div className="flex items-center gap-2">
+            <h2 style={{ fontSize: "18px", fontWeight: 600 }}>Filters</h2>
+          </div>
           <ChevronDown size={20} className={`transition-transform duration-200 ${filtersExpanded ? "" : "-rotate-90"}`} />
         </button>
         {filtersExpanded && (
           <div className="px-4 pb-4 border-t border-gray-200">
-            <RosterFilters students={studentData} />
+            <RosterFilters
+              students={studentData}
+              filters={filters}
+              onFilterChange={handleFilterChange}
+              onClearFilters={handleClearFilters}
+            />
           </div>
         )}
       </div>
@@ -496,7 +572,7 @@ export default function StudentRoster() {
               </tr>
             </thead>
             <tbody>
-              {studentData.map((student) => (
+              {filteredStudents.map((student) => (
                 <RosterStudentRow key={student.id} student={student} nameFormat="first_last" />
               ))}
             </tbody>

@@ -193,8 +193,7 @@ export default function RosterStudentRow({ student, nameFormat }: RosterStudentR
                     trendErrId={"E002"}
                     addressInstructions={
                       <>
-                        This error trend is appearing across multiple students in your class. Click below to get targeted instructional
-                        strategies to address this pattern.
+                        Strengthen visual discrimination through <strong>contrasting confusables</strong> using Visual and Auditory Drill
                       </>
                     }
                   />

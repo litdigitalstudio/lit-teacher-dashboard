@@ -1,9 +1,23 @@
 import { render } from "@testing-library/react";
 import RosterFilters from "./RosterFilters";
-import { describe, it, expect } from "vitest";
+import type { FilterState } from "./RosterFilters";
+import { describe, it, expect, vi } from "vitest";
 
 describe("RosterFilters", () => {
   it("renders without crashing", () => {
+    const mockFilters: FilterState = {
+      module: "",
+      dailyCompletion: "",
+      errorTrend: "",
+      gender: "",
+      ethnicity: "",
+      mllStatus: "",
+      exceptionalLearnerStatus: ""
+    };
+
+    const mockOnFilterChange = vi.fn();
+    const mockOnClearFilters = vi.fn();
+
     const { container } = render(
       <RosterFilters
         students={[
@@ -29,6 +43,9 @@ describe("RosterFilters", () => {
             }
           }
         ]}
+        filters={mockFilters}
+        onFilterChange={mockOnFilterChange}
+        onClearFilters={mockOnClearFilters}
       />
     );
     expect(container).toBeTruthy();
