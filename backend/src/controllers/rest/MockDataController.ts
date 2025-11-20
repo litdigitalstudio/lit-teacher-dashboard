@@ -17,7 +17,6 @@ export class MockDataController {
   @Inject(PG_CONNECTION) private pool: any;
   private classRollupsCsvPath = path.resolve(__dirname, "../../../data/rollup/class_rollup.csv");
   private studentRollupsCsvPath = path.resolve(__dirname, "../../../data/rollup/student_rollup.csv");
-  private instructionalRulesMapCsvPath = path.resolve(__dirname, "../../../data/rollup/instructional_rules_map.csv");
   private errorTypeRefCsvPath = path.resolve(__dirname, "../../../data/rollup/error_type_ref.csv");
   private errorTypeCauseRefCsvPath = path.resolve(__dirname, "../../../data/rollup/error_type_cause_ref.csv");
   private phonemeErrorsRollupCsvPath = path.resolve(__dirname, "../../../data/rollup/phoneme_errors_rollup.csv");
@@ -162,47 +161,6 @@ export class MockDataController {
             rollup.top1_error_type_id || null,
             rollup.top2_error_type_id || null,
             rollup.top3_error_type_id || null
-          ]
-        );
-      }
-      await client.query("COMMIT");
-    } catch (err: any) {
-      await client.query("ROLLBACK");
-      throw err;
-    } finally {
-      client.release();
-    }
-  }
-
-  private async ingestInstructionalRulesMap(): Promise<void> {
-    await fsPromises.access(this.instructionalRulesMapCsvPath, fsConstants.R_OK);
-    const rules = await parseCsv(this.instructionalRulesMapCsvPath, { headers: true, ignoreEmpty: true });
-    const client = await this.pool.connect();
-    try {
-      await client.query("BEGIN");
-      await client.query("DELETE FROM lit.instructional_rules_map");
-      for (const rule of rules as any[]) {
-        await client.query(
-          `INSERT INTO lit.instructional_rules_map (
-            error_type, skill_domain, target_skill, primary_ufli_routine, instructional_action_input,
-            selector_logic, phoneme_source, position_constraint, min_pairs, max_words,
-            ufli_reference, notes_for_llm
-          ) VALUES (
-            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12
-          ) RETURNING *`,
-          [
-            rule.error_type,
-            rule.skill_domain,
-            rule.target_skill,
-            rule.primary_ufli_routine,
-            rule.instructional_action_input,
-            rule.selector_logic,
-            rule.phoneme_source,
-            rule.position_constraint,
-            rule.min_pairs === "TRUE" || rule.min_pairs === true,
-            parseInt(rule.max_words, 10),
-            rule.ufli_reference,
-            rule.notes_for_llm
           ]
         );
       }
