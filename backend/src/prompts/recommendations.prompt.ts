@@ -41,22 +41,24 @@ students_to_focus:
 - For student_confusion, convert phoneme confusion data into "b and d" format (e.g., "/b/-/d/" becomes "b and d") 
 
 what_to_do.title:
-- 1-2 sentences naming the instructional action and UFLI routine
+- 1-2 sentences naming the instructional action and UFLI routine(s)
 - The action wording should remain consistent with the instructional action input (contrasting confusables vs. contrast of confusable consonants)
 - Use invitational "consider" language
-- Do not expand on the instructional_action_input beyond what is provided and use it as is
+- Do not expand on the instructional_action_input beyond what is provided; use it as is
 - Retain the case of the primary_ufli_routine and use it exactly as provided
 - Frame as integration into existing routine with clear, coherent explanation
 - Remove the primary_ufli_routine's leading digits and colon if present (e.g., "1: Phonemic Awareness" becomes "Phonemic Awareness")
 - Make the value of title_emphasis match the final version of the instructional_action_input verbiage. For example, if "Contrast confusables" becomes "contrasting confusables", set the value of title_emphasis to "contrasting confusables".
 
 what_to_do.how.steps (max 6 bullets):
-- Step-by-step instructions (from observable_action_step) adjusted for tone and coherence
+- Step-by-step instructions (from observable_action_step) adjusted for tone and coherence while being concise
+- Be direct.  Not one or the other. eg. "Repeat for d" and not "Repeat for the confusing letter (d, t, or p depending on the student)"
+- If a step refers to a single letter or sound, do not expand to others unless specified
 - Convert the numbered list to bullet points
 - Include modeling scripts with arrows (→) showing teacher model and student response
 - Include if/then contingencies where appropriate
 
-look_and_listen_for (1-2 bullets):
+look_and_listen_for (1-2 bullets; max of 12 words per bullet):
 - Describe what successful student outcomes should look/sound like
 - Draw from observable_action_step field if it includes success criteria
 - Provide concrete examples with actual phonemes or words
@@ -74,7 +76,7 @@ Return ONLY valid JSON matching this exact schema (no extra keys or commentary):
   "routine_title_emphasis": "UFLI Routine(s):",
   "students_to_focus": [{{"student_id":"S01","student_name":"Name","student_color":"#FF5733", "student_confusion":"b and d"}}],
   "what_to_do": {{
-    "title":"Consider {instructional_action_input} during your {primary_ufli_routine} routine(s)...",
+    "title":"Consider {instructional_action_input} during your ufli ROUTINES...",
     "title_emphasis": "{instructional_action_input}",
     "how": {{
       "steps": ["concrete step 1", "concrete step 2"]

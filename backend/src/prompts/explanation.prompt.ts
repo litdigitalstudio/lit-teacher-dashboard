@@ -65,7 +65,7 @@ what (2 sentences max):
 why_to_address (3-4 sentences max):
 - Use conversational, warm tone with asset-based framing throughout.
 - Paragraph 1 (1-2 sentences): Use impact field to explain the developmental consequence. Frame as "When students [error pattern], it's harder for them to [reading outcome from impact]." Then add: "As they build this skill, they'll be able to [positive outcome from impact]."
-- Paragraph 2 (1-2 sentences): Reference students_affected_count and students_affected_pct. Frame positively as "Right now, this is affecting [count] students in your class ([pct]%)."
+- Paragraph 2 (1-2 sentences): Reference students_affected_count and students_affected_pct. Frame positively as "Right now, this is affecting [count] students in your class (50%)."
 - Use developmental language: "it's harder to" not "can't," "as they build" not "once they fix"
 
 why_is_it_happening (2-3 sentences max for main explanation):
