@@ -134,6 +134,7 @@ export class RollupPromptService {
 
       const templateVars = {
         error_type_name: classRollup.error_type_name,
+        top1_confusion: classRollup.top1_confusion || "",
         description: (classRollup as any).description ?? "",
         student_names_short: studentNames.slice(0, 2).join(" and ") || "",
         student_names_list: studentNames.slice(0, 3).join(", ") || "",

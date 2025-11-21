@@ -2,6 +2,7 @@ export const EXPLANATION_PROMPT = `You are an expert literacy coach helping firs
 
 <data>
 error_type_name: {error_type_name}
+top1_confusion: {top1_confusion}
 description: {description}
 skill_domain: {skill_domain}
 representative_examples_json: {representative_examples_json}
@@ -72,8 +73,8 @@ why_is_it_happening (2-3 sentences max for main explanation):
 - Use conversational, warm tone with developmental framing throughout
 - Be consise and do not invent examples
 - Use easily digestible language accessible to first-year teachers
-- Sentence 1: Use "This often happens when students are still building their [skill from cause field]." Expand the cause field into a full explanatory sentence.
-- Sentence 2 (optional): If helpful, add 1 more sentence providing additional context about why this developmental stage matters.
+- Sentence 1: Use "possible" language here: "One reason this happens", "One possible reason", "students may be doing this because" [skill from cause field]. Expand the cause field into a full explanatory sentence.
+- Sentence 2 (optional): If helpful, add 1 more sentence providing additional context about why this developmental stage matters. Only pull examples from the top1_confusion and CONVERT PHONEMES TO LETTERS. Do not retain forward slashes.
 - language_variation_notes: Include ONLY when flags are TRUE, using EXACT text below (do NOT generate your own):
   * IF has_spanish_cause_secondary = TRUE: "If you have students whose home language is Spanish, this may not really be a reading difficulty - some of these patterns might reflect how sounds work differently in Spanish, which is completely predictable. [link]: See how to support multilingual students here"
   * IF has_southern_cause_secondary = TRUE: "If you're teaching in the South, you may notice these patterns in your students' speech - this isn't a reading difficulty, it reflects how they speak naturally and connect to their families and community. We want to honor this version of language while still teaching students what they need to know to be confident readers of English. [link]: See strategies for bridging home and school language here"
