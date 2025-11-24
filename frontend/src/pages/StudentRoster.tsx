@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
+import { useParams } from "react-router-dom";
 import { ChevronDown, ArrowUpDown, GripVertical, Info, Check } from "lucide-react";
 import {
   DndContext,
@@ -17,6 +18,7 @@ import type { Student } from "../components/RosterStudentRow";
 import RosterStudentRow from "../components/RosterStudentRow";
 import RosterFilters, { type FilterState } from "../components/RosterFilters";
 import Tooltip from "../components/Tooltip";
+import { getExplain, type ExplanationResponse } from "../client";
 
 type SortField = "student" | "module" | "dailyCompletion" | "errorTrend";
 type SortOrder = "asc" | "desc";
@@ -97,7 +99,7 @@ function SortableHeader({ column, onSort, onTooltipMouseEnter, onTooltipMouseLea
 
 const studentData: Student[] = [
   {
-    id: "1",
+    id: "S02",
     first_name: "Aaliyah",
     last_name: "Peterson",
     color: "rgb(236, 64, 122)",
@@ -110,7 +112,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "2",
+    id: "S13",
     first_name: "Andre",
     last_name: "Brooks",
     color: "rgb(239, 83, 80)",
@@ -123,7 +125,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "3",
+    id: "S16",
     first_name: "Carie",
     last_name: "Williams",
     color: "rgb(0, 172, 193)",
@@ -136,7 +138,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "IEP"
   },
   {
-    id: "4",
+    id: "S05",
     first_name: "Darius",
     last_name: "Thompson",
     color: "rgb(230, 126, 34)",
@@ -149,7 +151,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "5",
+    id: "S08",
     first_name: "Elena",
     last_name: "Vasquez",
     color: "rgb(155, 89, 182)",
@@ -162,7 +164,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "6",
+    id: "S17",
     first_name: "Eliana",
     last_name: "Cruz",
     color: "rgb(126, 87, 194)",
@@ -175,7 +177,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "7",
+    id: "S18",
     first_name: "Emily",
     last_name: "Chen",
     color: "rgb(243, 156, 18)",
@@ -188,7 +190,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "8",
+    id: "S19",
     first_name: "Emma",
     last_name: "Nelson",
     color: "rgb(102, 187, 106)",
@@ -201,7 +203,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "9",
+    id: "S20",
     first_name: "Farah",
     last_name: "Ali",
     color: "rgb(239, 83, 80)",
@@ -214,7 +216,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "10",
+    id: "S21",
     first_name: "Gabriela",
     last_name: "Torres",
     color: "rgb(120, 144, 156)",
@@ -227,7 +229,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "IEP"
   },
   {
-    id: "11",
+    id: "S22",
     first_name: "Hana",
     last_name: "Park",
     color: "rgb(220, 231, 117)",
@@ -240,7 +242,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "12",
+    id: "S04",
     first_name: "Imani",
     last_name: "Washington",
     color: "rgb(255, 138, 101)",
@@ -253,7 +255,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "IEP"
   },
   {
-    id: "13",
+    id: "S09",
     first_name: "Isaiah",
     last_name: "Carter",
     color: "rgb(126, 87, 194)",
@@ -266,7 +268,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "14",
+    id: "S01",
     first_name: "Jayden",
     last_name: "Miller",
     color: "rgb(102, 187, 106)",
@@ -279,7 +281,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "15",
+    id: "S23",
     first_name: "Jorge",
     last_name: "Rodriguez",
     color: "rgb(255, 112, 67)",
@@ -292,7 +294,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "16",
+    id: "S24",
     first_name: "Layla",
     last_name: "Miller",
     color: "rgb(38, 166, 154)",
@@ -305,7 +307,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "17",
+    id: "S12",
     first_name: "Luna",
     last_name: "Hernandez",
     color: "rgb(0, 172, 193)",
@@ -318,7 +320,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "18",
+    id: "S11",
     first_name: "Malik",
     last_name: "Reed",
     color: "rgb(255, 87, 34)",
@@ -331,7 +333,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "19",
+    id: "S07",
     first_name: "Marcus",
     last_name: "King",
     color: "rgb(0, 150, 136)",
@@ -344,7 +346,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "20",
+    id: "S03",
     first_name: "Mateo",
     last_name: "Garcia",
     color: "rgb(231, 76, 60)",
@@ -357,7 +359,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "21",
+    id: "S14",
     first_name: "Maya",
     last_name: "Smith",
     color: "rgb(121, 134, 203)",
@@ -370,7 +372,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "22",
+    id: "S25",
     first_name: "Mia",
     last_name: "Taylor",
     color: "rgb(77, 182, 172)",
@@ -383,7 +385,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "23",
+    id: "S26",
     first_name: "Rhea",
     last_name: "Patel",
     color: "rgb(22, 160, 133)",
@@ -396,7 +398,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "24",
+    id: "S27",
     first_name: "Rico",
     last_name: "Lopez",
     color: "rgb(0, 137, 123)",
@@ -409,7 +411,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "25",
+    id: "S28",
     first_name: "Sara",
     last_name: "Lee",
     color: "rgb(253, 216, 53)",
@@ -422,7 +424,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "26",
+    id: "S29",
     first_name: "Selena",
     last_name: "Morales",
     color: "rgb(255, 183, 77)",
@@ -435,7 +437,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "27",
+    id: "S06",
     first_name: "Sophia",
     last_name: "Lopez",
     color: "rgb(255, 112, 67)",
@@ -448,7 +450,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "28",
+    id: "S15",
     first_name: "Xavier",
     last_name: "Johnson",
     color: "rgb(94, 53, 177)",
@@ -461,7 +463,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "Gifted"
   },
   {
-    id: "29",
+    id: "S10",
     first_name: "Zara",
     last_name: "Nelson",
     color: "rgb(240, 98, 146)",
@@ -474,7 +476,7 @@ const studentData: Student[] = [
     exceptional_learner_status: "No"
   },
   {
-    id: "30",
+    id: "S30",
     first_name: "Zayden",
     last_name: "Jackson",
     color: "rgb(66, 165, 245)",
@@ -489,6 +491,7 @@ const studentData: Student[] = [
 ];
 
 export default function StudentRoster() {
+  const { student_id } = useParams<{ student_id?: string }>();
   const [filtersExpanded, setFiltersExpanded] = useState(true);
   const [filters, setFilters] = useState<FilterState>({
     module: "",
@@ -549,6 +552,33 @@ export default function StudentRoster() {
       sortField: "errorTrend" as SortField
     }
   };
+
+  const [results, setResults] = useState<ExplanationResponse | null>(null);
+  const [explainLoading, setExplainLoading] = useState(true);
+  const [explainError, setExplainError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Fetch explain data
+    async function fetchExplain() {
+      setExplainLoading(true);
+      setExplainError(null);
+      try {
+        const response = await getExplain({ path: { class_id: "CVC_DEMO_001", error_type_id: "E002" } });
+        if (response && response.data) {
+          setResults(response.data as ExplanationResponse);
+        } else {
+          setExplainError("No insights data available.");
+        }
+      } catch (error) {
+        setExplainError(`Failed to fetch insights: ${error instanceof Error ? error.message : "Unknown error"}`);
+      } finally {
+        setExplainLoading(false);
+      }
+    }
+
+    // Fire any calls in parallel
+    fetchExplain();
+  }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -786,6 +816,8 @@ export default function StudentRoster() {
         <p className="text-gray-600">{studentData.length} students</p>
       </div>
 
+      {explainError && <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 rounded">{explainError}</div>}
+
       <div
         data-slot="card"
         className="bg-card text-card-foreground flex flex-col gap-6 rounded-xl mb-6 border border-gray-300 overflow-hidden"
@@ -906,7 +938,15 @@ export default function StudentRoster() {
               </thead>
               <tbody>
                 {filteredStudents.map((student) => (
-                  <RosterStudentRow key={student.id} student={student} nameFormat={nameFormat} columnOrder={columnOrder} />
+                  <RosterStudentRow
+                    key={student.id}
+                    student={student}
+                    nameFormat={nameFormat}
+                    columnOrder={columnOrder}
+                    explainLoading={explainLoading}
+                    explain={results?.heading}
+                    highlighted={student_id === student.id}
+                  />
                 ))}
               </tbody>
             </table>

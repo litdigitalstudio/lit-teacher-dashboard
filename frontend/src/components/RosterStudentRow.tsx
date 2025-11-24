@@ -1,9 +1,10 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { ChevronRight } from "lucide-react";
 import AddressTrendCta from "./AddressTrendCta";
 import Tooltip from "./Tooltip";
-import { getPronouns } from "../utils";
+import { getPronouns, renderHeadingWithEmphasis } from "../utils";
+import type { ExplanationHeading } from "../client";
 
 export interface Student {
   id: string;
@@ -43,12 +44,18 @@ interface RosterStudentRowProps {
   student: Student;
   nameFormat: "first_last" | "last_first";
   columnOrder?: string[];
+  explainLoading: boolean;
+  explain?: ExplanationHeading;
+  highlighted?: boolean;
 }
 
 export default function RosterStudentRow({
   student,
   nameFormat,
-  columnOrder = ["module", "dailyCompletion", "errorTrend"]
+  columnOrder = ["module", "dailyCompletion", "errorTrend"],
+  explainLoading,
+  explain,
+  highlighted = false
 }: RosterStudentRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showAddressTrendCta, setShowAddressTrendCta] = useState(false);
@@ -65,6 +72,17 @@ export default function RosterStudentRow({
   const trendCellRef = useRef<HTMLDivElement>(null);
   const moduleTooltipRef = useRef<HTMLDivElement>(null);
   const completionTooltipRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLTableRowElement>(null);
+
+  // Scroll to row when highlighted
+  useEffect(() => {
+    if (highlighted && rowRef.current) {
+      rowRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }
+  }, [highlighted]);
 
   const toggleExpanded = () => {
     setIsExpanded(!isExpanded);
@@ -303,7 +321,11 @@ export default function RosterStudentRow({
                   trendErrId={"E002"}
                   addressInstructions={
                     <>
-                      Strengthen visual discrimination through <strong>contrasting confusables</strong> using Visual and Auditory Drill
+                      {explainLoading
+                        ? "Loading insights..."
+                        : explain
+                          ? renderHeadingWithEmphasis(explain.text, explain.emphasis)
+                          : "No insights available at this time."}
                     </>
                   }
                 />
@@ -383,7 +405,7 @@ export default function RosterStudentRow({
 
   return (
     <>
-      <tr className="border-b border-gray-200 hover:bg-gray-50">
+      <tr ref={rowRef} className={`border-b border-gray-200 hover:bg-gray-50 ${highlighted ? "bg-[#B3E5FC]" : ""}`}>
         <td className="px-6 py-4">
           <div className="flex items-center gap-3">
             <button

@@ -99,7 +99,7 @@ export default function InsightErrRecommend(props: Props) {
                   : props.students_to_focus.map((student) => (
                       <div className="flex flex-col gap-0.5">
                         <button
-                          onClick={() => navigate("/students")}
+                          onClick={() => navigate("/students" + `/${student.student_id}`)}
                           className="justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:text-accent-foreground dark:hover:bg-accent/50 rounded-md has-[>svg]:px-2.5 flex items-center gap-1.5 h-auto px-2 py-1 hover:bg-gray-100"
                         >
                           <div

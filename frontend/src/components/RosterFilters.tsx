@@ -74,7 +74,7 @@ export default function RosterFilters({ students, filters, onFilterChange, onCle
           <option value="">All</option>
           {uniqueErrorTrends.map((trend) => (
             <option key={trend} value={trend}>
-              {trend}
+              {trend.replace(/\b\w/g, (char) => char.toUpperCase())}
             </option>
           ))}
         </select>
