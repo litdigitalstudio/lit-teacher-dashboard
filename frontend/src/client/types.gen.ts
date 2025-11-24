@@ -92,14 +92,10 @@ export type PromptAskRequestBody = {
     prompt: string;
 };
 
-export type ExplainResponse = {
-    class_id: string;
-    error_type_id: string;
-    error_type_name: string;
-    explanation: ExplanationResponse;
-};
-
 export type ExplanationResponse = {
+    class_id?: string;
+    error_type_id?: string;
+    error_type_name?: string;
     heading: ExplanationHeading;
     what: ExplanationWhat;
     why_to_address: ExplanationWhyToAddress;
@@ -113,31 +109,30 @@ export type ExplanationHeading = {
 
 export type ExplanationWhat = {
     title: string;
-    body: string;
+    text: string;
 };
 
 export type ExplanationWhyToAddress = {
     importance: string;
     class_impact: string;
+    class_impact_emphasis: string;
     closing: string;
 };
 
 export type ExplanationWhyIsItHappening = {
-    bullets: Array<string>;
+    text: string;
     language_variation_notes: Array<string>;
 };
 
-export type RecommendResponse = {
-    class_id: string;
-    error_type_id: string;
-    error_type_name: string;
+export type RecommendationResponse = {
+    class_id?: string;
+    error_type_id?: string;
+    error_type_name?: string;
     routine_title: string;
+    routine_title_emphasis: string;
     students_to_focus: Array<FocusStudent>;
     what_to_do: RecommendationWhatToDo;
-    next_try: RecommendationNextTry;
-    how: RecommendationHow;
     look_and_listen_for: Array<string>;
-    release_to_students: Array<string>;
     why_this_works: string;
 };
 
@@ -145,16 +140,13 @@ export type FocusStudent = {
     student_id: string;
     student_name: string;
     student_color?: string;
+    student_confusion?: string;
 };
 
 export type RecommendationWhatToDo = {
-    planned_routine: string;
-    listen_for: Array<string>;
-};
-
-export type RecommendationNextTry = {
     title: string;
-    subtitle: string;
+    title_emphasis: string;
+    how: RecommendationHow;
 };
 
 export type RecommendationHow = {
@@ -414,7 +406,7 @@ export type GetExplainResponses = {
     /**
      * Class-level rollups explanation
      */
-    200: ExplainResponse;
+    200: ExplanationResponse;
 };
 
 export type GetExplainResponse = GetExplainResponses[keyof GetExplainResponses];
@@ -446,7 +438,7 @@ export type GetRecommendResponses = {
     /**
      * Class-level rollups recommendations
      */
-    200: RecommendResponse;
+    200: RecommendationResponse;
 };
 
 export type GetRecommendResponse = GetRecommendResponses[keyof GetRecommendResponses];

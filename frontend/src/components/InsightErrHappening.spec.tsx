@@ -4,9 +4,7 @@ import InsightErrHappening from "./InsightErrHappening";
 
 describe("InsightErrHappening", () => {
   it("renders without crashing", () => {
-    const { container } = render(
-      <InsightErrHappening loading={false} bullets={["Sample bullet point 1", "Sample bullet point 2", "Sample bullet point 3"]} />
-    );
+    const { container } = render(<InsightErrHappening loading={false} text={"Sample text"} />);
     expect(container).toBeTruthy();
   });
 });

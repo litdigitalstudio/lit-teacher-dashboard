@@ -3,8 +3,8 @@ import { useState } from "react";
 
 interface Props {
   loading: boolean;
-  title: string;
   body: string;
+  title: string;
 }
 
 export default function InsightErrExplain({ title, body, loading }: Props) {

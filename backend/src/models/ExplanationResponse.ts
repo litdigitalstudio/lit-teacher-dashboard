@@ -17,7 +17,7 @@ export class ExplanationWhat {
 
   @Required()
   @Property()
-  body: string;
+  text: string;
 }
 
 export class ExplanationWhyToAddress {
@@ -31,14 +31,17 @@ export class ExplanationWhyToAddress {
 
   @Required()
   @Property()
+  class_impact_emphasis: string;
+
+  @Required()
+  @Property()
   closing: string;
 }
 
 export class ExplanationWhyIsItHappening {
   @Required()
   @Property(String)
-  @ArrayOf(String)
-  bullets: string[];
+  text: string;
 
   @Required()
   @Property(String)
@@ -47,6 +50,15 @@ export class ExplanationWhyIsItHappening {
 }
 
 export class ExplanationResponse {
+  @Property()
+  class_id?: string;
+
+  @Property()
+  error_type_id?: string;
+
+  @Property()
+  error_type_name?: string;
+
   @Required()
   @Property()
   heading: ExplanationHeading;

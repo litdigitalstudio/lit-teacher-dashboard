@@ -1,20 +1,22 @@
 import { ChevronDown, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useState } from "react";
-import { type FocusStudent, type RecommendationHow, type RecommendationNextTry, type RecommendationWhatToDo } from "../client";
+import { type FocusStudent, type RecommendationHow, type RecommendationWhatToDo } from "../client";
+import { useNavigate } from "react-router-dom";
+import { renderHeadingWithEmphasis } from "../utils";
 
 interface Props {
   loading: boolean;
   routine_title: string;
+  routine_title_emphasis: string;
   students_to_focus: FocusStudent[];
   what_to_do: RecommendationWhatToDo;
-  next_try: RecommendationNextTry;
   how: RecommendationHow;
   look_and_listen_for: string[];
-  release_to_students: string[];
   why_this_works: string;
 }
 
 export default function InsightErrRecommend(props: Props) {
+  const navigate = useNavigate();
   const [isAccordionOpen, setIsAccordionOpen] = useState(true);
 
   const toggleAccordion = () => {
@@ -72,40 +74,45 @@ export default function InsightErrRecommend(props: Props) {
         >
           {isAccordionOpen && (
             <div className="px-6 pb-4 pt-2">
-              <h2 className="mb-4 text-black" style={{ fontSize: "18px", fontWeight: 700 }}>
-                {props.loading ? <div className="animate-pulse bg-gray-200 h-5 rounded-md w-64"></div> : props.routine_title}
+              <h2 className="mb-4 text-black" style={{ fontSize: "18px" }}>
+                {props.loading ? (
+                  <div className="animate-pulse bg-gray-200 h-5 rounded-md w-64"></div>
+                ) : (
+                  renderHeadingWithEmphasis(props.routine_title, props.routine_title_emphasis)
+                )}
               </h2>
               <h3 className="mb-3 mt-5 text-black" style={{ fontSize: "16px", fontWeight: 700 }}>
                 Students to focus on
               </h3>
-              <div className="flex flex-wrap gap-2 mb-5">
+              <div className="flex flex-wrap gap-3 mb-5">
                 {props.loading
                   ? // Skeleton loading for students
-                    Array.from({ length: 3 }).map((_, index) => (
-                      <div
-                        key={`student-skeleton-${index}`}
-                        className="justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 rounded-md flex items-center gap-1.5 h-auto px-2 py-1"
-                      >
-                        <div className="w-3 h-3 rounded-full flex-shrink-0 animate-pulse bg-gray-200"></div>
-                        <div className="animate-pulse bg-gray-200 h-4 rounded-md w-16"></div>
+                    Array.from({ length: 4 }).map((_, index) => (
+                      <div key={index} className="flex flex-col gap-0.5">
+                        <div className="justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 rounded-md flex items-center gap-1.5 h-auto px-2 py-1">
+                          <div className="w-3 h-3 rounded-full flex-shrink-0 animate-pulse bg-gray-200"></div>
+                          <div className="animate-pulse bg-gray-200 h-3 rounded-md w-16"></div>
+                        </div>
+                        <div className="animate-pulse bg-gray-200 h-3 rounded-md w-full"></div>
                       </div>
                     ))
                   : props.students_to_focus.map((student) => (
-                      <button
-                        key={student.student_name}
-                        data-slot="button"
-                        className="justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([className*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:text-accent-foreground dark:hover:bg-accent/50 rounded-md has-[>svg]:px-2.5 flex items-center gap-1.5 h-auto px-2 py-1 hover:bg-gray-100"
-                      >
-                        <div
-                          className="w-3 h-3 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: student.student_color ? student.student_color : "#ccc" }}
-                        ></div>
-                        <span className="text-sm text-black">{student.student_name}</span>
-                      </button>
+                      <div className="flex flex-col gap-0.5">
+                        <button
+                          onClick={() => navigate("/students" + `/${student.student_id}`)}
+                          className="justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:text-accent-foreground dark:hover:bg-accent/50 rounded-md has-[>svg]:px-2.5 flex items-center gap-1.5 h-auto px-2 py-1 hover:bg-gray-100"
+                        >
+                          <div
+                            className="w-3 h-3 rounded-full flex-shrink-0"
+                            style={{ backgroundColor: student.student_color ? student.student_color : "#ccc" }}
+                          ></div>
+                          <span className="text-sm text-black">{student.student_name}</span>
+                        </button>
+                        <span className="text-xs text-gray-500 text-center">{student.student_confusion}</span>
+                      </div>
                     ))}
                 {!props.loading && (
                   <button
-                    data-slot="button"
                     className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([className*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive text-primary underline-offset-4 rounded-md gap-1.5 has-[>svg]:px-2.5 h-auto px-0 py-0 text-sm hover:underline self-center"
                     style={{ color: "rgb(0, 145, 218)" }}
                   >
@@ -117,59 +124,46 @@ export default function InsightErrRecommend(props: Props) {
                 <h3 className="mb-3 mt-5 text-black" style={{ fontSize: "16px", fontWeight: 700 }}>
                   What to do
                 </h3>
-                <p className="text-sm mb-2 leading-relaxed text-black ml-4">{props.what_to_do.planned_routine}</p>
-                <ul className="list-disc list-outside pl-2 text-sm mb-0 space-y-1 ml-6 text-black">
-                  {props.what_to_do.listen_for.map((item, index) => (
-                    <li key={index} className="leading-relaxed italic">
+                <p className="text-sm mb-5 leading-relaxed text-black">
+                  {renderHeadingWithEmphasis(props.what_to_do.title, props.what_to_do.title_emphasis)}
+                </p>
+              </div>
+              <div className="mb-5">
+                <h4 className="mb-3 text-black" style={{ fontSize: "16px", fontWeight: 700 }}>
+                  How
+                </h4>
+                <ul className="list-disc list-outside text-sm mb-5 space-y-1 ml-6 text-black">
+                  {props.how.steps.map((step, index) => (
+                    <li key={index} className="leading-relaxed">
+                      {step}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="mb-5">
+                <h4 className="mb-3 text-black" style={{ fontSize: "16px", fontWeight: 700 }}>
+                  Look and listen for
+                </h4>
+                <ul className="list-disc list-outside text-sm mb-5 space-y-1 ml-6 text-black">
+                  {props.look_and_listen_for.map((item, index) => (
+                    <li key={index} className="leading-relaxed">
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="mb-5">
-                <h3 className="mb-3 mt-5 text-black" style={{ fontSize: "16px", fontWeight: 700 }}>
-                  Next Try: {props.next_try.title}: <span style={{ fontWeight: 400 }}>{props.next_try.subtitle}</span>
+                <h3 className="mb-3 text-black" style={{ fontSize: "16px", fontWeight: 700 }}>
+                  Why this works
                 </h3>
-                <div className="ml-4">
-                  <h4 className="mb-2 mt-4 text-black" style={{ fontSize: "14px", fontWeight: 600 }}>
-                    How
-                  </h4>
-                  <ul className="list-disc list-outside pl-2 text-sm mb-2 space-y-1 ml-2 text-black">
-                    {props.how.steps.map((step, index) => (
-                      <li key={index} className="leading-relaxed">
-                        {step}
-                      </li>
-                    ))}
-                  </ul>
-                  <h4 className="mb-2 mt-4 text-black" style={{ fontSize: "14px", fontWeight: 600 }}>
-                    Release to students
-                  </h4>
-                  <ul className="list-disc list-outside pl-2 text-sm mb-4 space-y-1 ml-2 text-black">
-                    {props.loading
-                      ? // Skeleton loading for release to students
-                        Array.from({ length: 2 }).map((_, index) => (
-                          <li key={`release-skeleton-${index}`} className="leading-relaxed">
-                            <div className="animate-pulse bg-gray-200 h-4 rounded-md w-full max-w-md"></div>
-                          </li>
-                        ))
-                      : props.release_to_students.map((step, index) => (
-                          <li key={index} className="leading-relaxed">
-                            {step}
-                          </li>
-                        ))}
-                  </ul>
-                  <h3 className="mb-3 mt-5 text-black" style={{ fontSize: "16px", fontWeight: 700 }}>
-                    Why this works
-                  </h3>
-                  {props.loading ? (
-                    <div className="space-y-2">
-                      <div className="animate-pulse bg-gray-200 h-4 rounded-md w-full"></div>
-                      <div className="animate-pulse bg-gray-200 h-4 rounded-md w-3/4"></div>
-                    </div>
-                  ) : (
-                    <p className="text-sm mb-0 leading-relaxed text-black">{props.why_this_works}</p>
-                  )}
-                </div>
+                {props.loading ? (
+                  <div className="space-y-2">
+                    <div className="animate-pulse bg-gray-200 h-4 rounded-md w-full"></div>
+                    <div className="animate-pulse bg-gray-200 h-4 rounded-md w-3/4"></div>
+                  </div>
+                ) : (
+                  <p className="text-sm mb-0 leading-relaxed text-black">{props.why_this_works}</p>
+                )}
               </div>
               <div className="flex items-center gap-4">
                 <button

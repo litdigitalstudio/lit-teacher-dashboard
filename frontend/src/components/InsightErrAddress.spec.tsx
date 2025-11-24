@@ -8,6 +8,7 @@ describe("InsightErrAddress", () => {
       <InsightErrAddress
         loading={false}
         class_impact="This error affects 75% of students in the class and may impact their reading progress."
+        class_impact_emphasis="75% of students"
         importance="Addressing this error is crucial for building foundational phonemic awareness skills."
         closingRemark="Early intervention will help prevent future reading difficulties and build confidence."
       />

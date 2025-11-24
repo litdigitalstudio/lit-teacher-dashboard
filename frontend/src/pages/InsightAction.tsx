@@ -5,13 +5,13 @@ import InsightErrExplain from "../components/InsightErrExplain";
 import InsightErrAddress from "../components/InsightErrAddress";
 import InsightErrHappening from "../components/InsightErrHappening";
 import InsightErrRecommend from "../components/InsightErrRecommend";
-import { getExplain, getRecommend, type ExplainResponse, type RecommendResponse } from "../client";
+import { getExplain, getRecommend, type ExplanationResponse, type RecommendationResponse } from "../client";
 import { useEffect, useState } from "react";
 import { renderHeadingWithEmphasis } from "../utils";
 
 export default function InsightAction() {
-  const [results, setResults] = useState<ExplainResponse | null>(null);
-  const [recommendations, setRecommendations] = useState<RecommendResponse | null>(null);
+  const [results, setResults] = useState<ExplanationResponse | null>(null);
+  const [recommendations, setRecommendations] = useState<RecommendationResponse | null>(null);
   const [explainLoading, setExplainLoading] = useState(true);
   const [recommendLoading, setRecommendLoading] = useState(true);
   const [explainError, setExplainError] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export default function InsightAction() {
       try {
         const response = await getExplain({ path: { class_id: "CVC_DEMO_001", error_type_id: "E002" } });
         if (response && response.data) {
-          setResults(response.data as ExplainResponse);
+          setResults(response.data as ExplanationResponse);
         } else {
           setExplainError("No insights data available.");
         }
@@ -99,26 +99,23 @@ export default function InsightAction() {
           </div>
         ) : (
           <h1 className="mb-4 text-black relative" style={{ fontSize: "32px", fontWeight: 500, lineHeight: 1.3 }}>
-            {renderHeadingWithEmphasis(results?.explanation?.heading?.text || "", results?.explanation?.heading?.emphasis || "")}
+            {renderHeadingWithEmphasis(results?.heading?.text || "", results?.heading?.emphasis || "")}
           </h1>
         )}
 
         <div className="mb-4">
           <div data-slot="accordion" className="space-y-2" data-orientation="vertical">
-            <InsightErrExplain
-              loading={explainLoading}
-              title={results?.explanation?.what?.title || ""}
-              body={results?.explanation?.what?.body || ""}
-            />
+            <InsightErrExplain loading={explainLoading} title={results?.what?.title || ""} body={results?.what?.text || ""} />
 
             <InsightErrAddress
               loading={explainLoading}
-              class_impact={results?.explanation?.why_to_address?.class_impact || ""}
-              importance={results?.explanation?.why_to_address?.importance || ""}
-              closingRemark={results?.explanation?.why_to_address?.closing || ""}
+              class_impact={results?.why_to_address?.class_impact || ""}
+              class_impact_emphasis={results?.why_to_address?.class_impact_emphasis || ""}
+              importance={results?.why_to_address?.importance || ""}
+              closingRemark={results?.why_to_address?.closing || ""}
             />
 
-            <InsightErrHappening loading={explainLoading} bullets={results?.explanation?.why_is_it_happening?.bullets || []} />
+            <InsightErrHappening loading={explainLoading} text={results?.why_is_it_happening?.text || ""} />
           </div>
         </div>
 
@@ -132,12 +129,11 @@ export default function InsightAction() {
               <InsightErrRecommend
                 loading={recommendLoading}
                 routine_title={recommendations?.routine_title || ""}
+                routine_title_emphasis={recommendations?.routine_title_emphasis || ""}
                 students_to_focus={recommendations?.students_to_focus || []}
-                what_to_do={recommendations?.what_to_do || { planned_routine: "", listen_for: [] }}
-                next_try={recommendations?.next_try || { title: "", subtitle: "" }}
-                how={recommendations?.how || { steps: [] }}
+                what_to_do={recommendations?.what_to_do || { title: "", title_emphasis: "", how: { steps: [] } }}
+                how={recommendations?.what_to_do.how || { steps: [] }}
                 look_and_listen_for={recommendations?.look_and_listen_for || []}
-                release_to_students={recommendations?.release_to_students || []}
                 why_this_works={recommendations?.why_this_works || ""}
               />
 

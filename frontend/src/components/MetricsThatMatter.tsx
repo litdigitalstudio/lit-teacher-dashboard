@@ -565,7 +565,7 @@ export default function MetricsThatMatter() {
               <CircleHelp className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
               <p className="text-xs text-gray-600" style={{ fontWeight: 400 }}>
                 On Track students are completing and mastering lessons at a pace that will allow them to move on to the next module after
-                their next assessment
+                their next assessment.
               </p>
             </div>
           </div>
