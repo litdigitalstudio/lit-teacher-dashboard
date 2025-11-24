@@ -28,6 +28,7 @@ describe("RosterStudentRow", () => {
           }
         }}
         nameFormat="first_last"
+        explainLoading={false}
       />
     );
     expect(container).toBeTruthy();

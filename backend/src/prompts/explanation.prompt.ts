@@ -53,7 +53,6 @@ heading (≤15 words):
 - Specifies the UFLI routine (primary_ufli_routine)
 - Remove the primary_ufli_routine's leading digits and colon if present (e.g., "1: Phonemic Awareness" becomes "Phonemic Awareness")
 - Explains the purpose of the action (drawn from cause - reframe from deficit to capability)
-- Make the value of heading.emphasis match the final version of the instructional_action_input verbiage. For example, if "Contrast confusables" becomes "contrasting confusables", set the value of title_emphasis to "contrasting confusables".
 - Uses asset-based language: Focus on skills being built, NOT errors being reduced
 - Be concrete and specific
 
@@ -86,7 +85,7 @@ Return ONLY valid JSON matching this exact schema (no extra commentary):
 {{
   "heading": {{
     "text": "Action verb + instructional_action_input + primary_ufli_routine + purpose from cause (≤15 words, asset-based)",
-    "emphasis": "instructional_action_input phrase only"
+    "emphasis": "match instructional_action_input verbatim from the heading text only"
   }},
   "what": {{
     "title": "error_type_name"
